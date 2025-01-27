@@ -2,25 +2,25 @@
 
 import { useState } from 'react'
 import { Building2, Search, Filter, Plus, MoreVertical } from 'lucide-react'
+import FormSidebar from '@/components/admin/shared/FormSidebar'
+import DepartmentForm from '@/components/admin/departments/DepartmentForm'
 
 interface Department {
   id: string
   name: string
   description: string
   totalInvoices: number
-  totalAmount: number
   manager: string
   status: 'active' | 'inactive'
 }
 
 export default function DepartmentsPage() {
-  const [departments] = useState<Department[]>([
+  const [departments, setDepartments] = useState<Department[]>([
     {
       id: '1',
       name: 'Technology',
       description: 'IT and Technical Operations',
       totalInvoices: 85,
-      totalAmount: 125000,
       manager: 'John Smith',
       status: 'active'
     },
@@ -29,7 +29,6 @@ export default function DepartmentsPage() {
       name: 'Marketing',
       description: 'Marketing and Communications',
       totalInvoices: 42,
-      totalAmount: 85000,
       manager: 'Sarah Johnson',
       status: 'active'
     },
@@ -38,11 +37,33 @@ export default function DepartmentsPage() {
       name: 'Administration',
       description: 'Office Administration and Support',
       totalInvoices: 63,
-      totalAmount: 45000,
       manager: 'Mike Wilson',
       status: 'inactive'
     }
   ])
+
+  const [isFormOpen, setIsFormOpen] = useState(false)
+  const [selectedDepartment, setSelectedDepartment] = useState<Department | null>(null)
+
+  const handleSubmit = (data: any) => {
+    if (selectedDepartment) {
+      // Update existing department
+      setDepartments(departments.map(dept => 
+        dept.id === selectedDepartment.id 
+          ? { ...dept, ...data }
+          : dept
+      ))
+    } else {
+      // Add new department
+      setDepartments([...departments, {
+        id: (departments.length + 1).toString(),
+        ...data,
+        totalInvoices: 0
+      }])
+    }
+    setIsFormOpen(false)
+    setSelectedDepartment(null)
+  }
 
   return (
     <div className="p-8">
@@ -51,7 +72,13 @@ export default function DepartmentsPage() {
           <h1 className="text-2xl font-bold text-gray-900">Departments</h1>
           <p className="text-gray-500 mt-2">Manage company departments</p>
         </div>
-        <button className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700 transition-colors">
+        <button 
+          onClick={() => {
+            setSelectedDepartment(null)
+            setIsFormOpen(true)
+          }}
+          className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700 transition-colors"
+        >
           <Plus size={20} />
           Add Department
         </button>
@@ -82,7 +109,6 @@ export default function DepartmentsPage() {
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Manager</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Invoices</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Amount</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
               <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
             </tr>
@@ -105,9 +131,6 @@ export default function DepartmentsPage() {
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                   {department.totalInvoices}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  AED {department.totalAmount.toLocaleString()}
-                </td>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <span className={`
                     px-2 py-1 text-xs font-medium rounded-full
@@ -117,7 +140,13 @@ export default function DepartmentsPage() {
                   </span>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                  <button className="text-gray-400 hover:text-gray-500">
+                  <button 
+                    onClick={() => {
+                      setSelectedDepartment(department)
+                      setIsFormOpen(true)
+                    }}
+                    className="text-gray-400 hover:text-gray-500"
+                  >
                     <MoreVertical size={20} />
                   </button>
                 </td>
@@ -126,6 +155,21 @@ export default function DepartmentsPage() {
           </tbody>
         </table>
       </div>
+
+      {/* Form Sidebar */}
+      <FormSidebar
+        isOpen={isFormOpen}
+        onClose={() => {
+          setIsFormOpen(false)
+          setSelectedDepartment(null)
+        }}
+        title={selectedDepartment ? 'Edit Department' : 'Add Department'}
+      >
+        <DepartmentForm
+          initialData={selectedDepartment || undefined}
+          onSubmit={handleSubmit}
+        />
+      </FormSidebar>
     </div>
   )
 } 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Store, Search, Filter, Plus, MoreVertical, Mail, Phone, DollarSign } from 'lucide-react'
+import { Store, Search, Filter, Plus, MoreVertical, Mail, Phone } from 'lucide-react'
 
 interface Vendor {
   id: string
@@ -9,8 +9,6 @@ interface Vendor {
   email: string
   phone: string
   totalInvoices: number
-  totalAmount: number
-  category: string
   status: 'active' | 'inactive'
 }
 
@@ -22,8 +20,6 @@ export default function VendorsPage() {
       email: 'contact@techsolutions.com',
       phone: '+971 50 123 4567',
       totalInvoices: 45,
-      totalAmount: 125000,
-      category: 'IT Services',
       status: 'active'
     },
     {
@@ -32,8 +28,6 @@ export default function VendorsPage() {
       email: 'sales@officesupplies.com',
       phone: '+971 55 234 5678',
       totalInvoices: 32,
-      totalAmount: 45000,
-      category: 'Office Supplies',
       status: 'active'
     },
     {
@@ -42,8 +36,6 @@ export default function VendorsPage() {
       email: 'info@marketingexperts.com',
       phone: '+971 52 345 6789',
       totalInvoices: 28,
-      totalAmount: 85000,
-      category: 'Marketing',
       status: 'inactive'
     }
   ])
@@ -61,7 +53,7 @@ export default function VendorsPage() {
         </button>
       </div>
 
-      {/* Controls */}
+      {/* Search Bar */}
       <div className="flex gap-4 mb-6">
         <div className="flex-1 relative">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
@@ -77,48 +69,59 @@ export default function VendorsPage() {
         </button>
       </div>
 
-      {/* Vendors Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {vendors.map((vendor) => (
-          <div key={vendor.id} className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
-            <div className="flex items-start justify-between">
-              <div className="flex items-center">
-                <Store size={24} className="text-blue-600 mr-3" />
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900">{vendor.name}</h3>
-                  <p className="text-sm text-gray-500 mt-1">{vendor.category}</p>
-                </div>
-              </div>
-              <button className="text-gray-400 hover:text-gray-500">
-                <MoreVertical size={20} />
-              </button>
-            </div>
-
-            <div className="mt-4 space-y-3">
-              <div className="flex items-center text-sm">
-                <Mail size={16} className="text-gray-400 mr-2" />
-                <span className="text-gray-600">{vendor.email}</span>
-              </div>
-              <div className="flex items-center text-sm">
-                <Phone size={16} className="text-gray-400 mr-2" />
-                <span className="text-gray-600">{vendor.phone}</span>
-              </div>
-              <div className="flex items-center text-sm">
-                <DollarSign size={16} className="text-gray-400 mr-2" />
-                <span className="text-gray-600">AED {vendor.totalAmount.toLocaleString()}</span>
-              </div>
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-gray-500">{vendor.totalInvoices} Invoices</span>
-                <span className={`
-                  px-2 py-1 text-xs font-medium rounded-full
-                  ${vendor.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}
-                `}>
-                  {vendor.status.charAt(0).toUpperCase() + vendor.status.slice(1)}
-                </span>
-              </div>
-            </div>
-          </div>
-        ))}
+      {/* Vendors Table */}
+      <div className="bg-white rounded-lg shadow-sm overflow-hidden">
+        <table className="w-full">
+          <thead className="bg-gray-50 border-b border-gray-200">
+            <tr>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vendor</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Invoices</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {vendors.map((vendor) => (
+              <tr key={vendor.id} className="hover:bg-gray-50 transition-colors">
+                <td className="px-6 py-4 whitespace-nowrap">
+                  <div className="flex items-center">
+                    <Store size={20} className="text-gray-400 mr-2" />
+                    <span className="text-sm font-medium text-gray-900">{vendor.name}</span>
+                  </div>
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap">
+                  <div className="text-sm text-gray-500">
+                    <div className="flex items-center gap-1">
+                      <Mail size={16} />
+                      {vendor.email}
+                    </div>
+                    <div className="flex items-center gap-1 mt-1">
+                      <Phone size={16} />
+                      {vendor.phone}
+                    </div>
+                  </div>
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  {vendor.totalInvoices} Invoices
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap">
+                  <span className={`
+                    px-2 py-1 text-xs font-medium rounded-full
+                    ${vendor.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}
+                  `}>
+                    {vendor.status.charAt(0).toUpperCase() + vendor.status.slice(1)}
+                  </span>
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                  <button className="text-gray-400 hover:text-gray-500">
+                    <MoreVertical size={20} />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   )

@@ -2,22 +2,20 @@
 
 import { 
   LayoutDashboard, 
-  FileText, 
-  Users, 
-  Receipt, 
-  CreditCard,
-  Settings, 
-  LogOut,
-  ChevronLeft,
-  ChevronRight,
-  PieChart,
-  Upload,
-  Share2
+  ShoppingBag,
+  Users,
+  Categories,
+  Settings,
+  FileText,
+  Store,
+  BarChart2,
+  Globe,
+  Menu,
+  LogOut
 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useSession, signOut } from 'next-auth/react'
-import Image from 'next/image'
 import { useState } from 'react'
 
 const Sidebar = () => {
@@ -26,33 +24,17 @@ const Sidebar = () => {
 
   const menuGroups = [
     {
-      title: "MAIN",
       items: [
-        { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-        { name: 'Invoices', href: '/dashboard/invoices', icon: Receipt },
-        { name: 'Transactions', href: '/dashboard/transactions', icon: CreditCard },
-        { name: 'Clients', href: '/dashboard/clients', icon: Users },
-      ]
-    },
-    {
-      title: "DOCUMENTS",
-      items: [
-        { name: 'Upload Invoices', href: '/dashboard/upload', icon: Upload },
-        { name: 'Share Documents', href: '/dashboard/share', icon: Share2 },
-      ]
-    },
-    {
-      title: "REPORTS",
-      items: [
-        { name: 'Financial Reports', href: '/dashboard/financial', icon: PieChart },
-        { name: 'Sales Analysis', href: '/dashboard/sales', icon: FileText },
-      ]
-    },
-    {
-      title: "SETTINGS",
-      items: [
-        { name: 'System Settings', href: '/dashboard/settings', icon: Settings },
-        { name: 'User Management', href: '/dashboard/users', icon: Users },
+        { name: 'Categories', href: '/admin/categories', icon: Categories },
+        { name: 'Customers', href: '/admin/customers', icon: Users },
+        { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
+        { name: 'Integrations', href: '/admin/integrations', icon: Globe },
+        { name: 'Login', href: '/admin/login', icon: Menu },
+        { name: 'Menu', href: '/admin/menu', icon: Menu },
+        { name: 'Orders', href: '/admin/orders', icon: ShoppingBag },
+        { name: 'Outlets', href: '/admin/outlets', icon: Store },
+        { name: 'Sales Report', href: '/admin/salesreport', icon: BarChart2 },
+        { name: 'Settings', href: '/admin/settings', icon: Settings },
       ]
     }
   ]
@@ -65,8 +47,8 @@ const Sidebar = () => {
         className="absolute -right-3 top-8 bg-white border border-gray-200 rounded-full p-1.5 z-50"
       >
         {isCollapsed ? 
-          <ChevronRight className="h-4 w-4 text-gray-600" /> : 
-          <ChevronLeft className="h-4 w-4 text-gray-600" />
+          <Menu className="h-4 w-4 text-gray-600" /> : 
+          <Menu className="h-4 w-4 text-gray-600" />
         }
       </button>
 
@@ -74,44 +56,31 @@ const Sidebar = () => {
         {/* Header */}
         <div className="p-4 border-b border-gray-200">
           <div className="flex items-center gap-2">
-            <Image 
-              src="/ci-logo.png" 
-              alt="CI Logo" 
-              width={32} 
-              height={32}
-            />
-            {!isCollapsed && <span className="text-lg font-semibold">CI Admin</span>}
+            <span className={`${isCollapsed ? 'hidden' : 'block'} text-lg font-semibold`}>
+              CI Admin
+            </span>
           </div>
         </div>
 
         {/* Navigation */}
         <div className="flex-1 overflow-y-auto py-4">
-          {menuGroups.map((group, idx) => (
-            <div key={idx} className="mb-6">
-              {!isCollapsed && (
-                <div className="px-4 mb-2">
-                  <span className="text-xs font-medium text-gray-500">{group.title}</span>
-                </div>
-              )}
-              <nav className="space-y-1">
-                {group.items.map((item) => (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-start'} gap-3 px-4 py-2 text-sm ${
-                      pathname === item.href
-                        ? 'text-blue-600 bg-blue-50'
-                        : 'text-gray-700 hover:bg-gray-50'
-                    }`}
-                    title={isCollapsed ? item.name : ''}
-                  >
-                    <item.icon className="h-5 w-5" />
-                    {!isCollapsed && <span>{item.name}</span>}
-                  </Link>
-                ))}
-              </nav>
-            </div>
-          ))}
+          <nav className="space-y-1">
+            {menuGroups[0].items.map((item) => (
+              <Link
+                key={item.name}
+                href={item.href}
+                className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-start'} gap-3 px-4 py-2 text-sm ${
+                  pathname === item.href
+                    ? 'text-blue-600 bg-blue-50'
+                    : 'text-gray-700 hover:bg-gray-50'
+                }`}
+                title={isCollapsed ? item.name : ''}
+              >
+                <item.icon className="h-5 w-5" />
+                {!isCollapsed && <span>{item.name}</span>}
+              </Link>
+            ))}
+          </nav>
         </div>
 
         {/* Footer with Logout */}
