@@ -6,6 +6,7 @@ import { toast } from 'react-hot-toast'
 import SearchHeader from '@/components/common/SearchHeader'
 import BaseSidebar from '@/components/admin/shared/BaseSidebar'
 import UserForm from '@/components/admin/users/UserForm'
+import Table from '@/components/common/Table'
 
 interface User {
   id: string
@@ -66,12 +67,87 @@ export default function SystemUsersPage() {
     }
   }
 
+  const columns = [
+    {
+      header: 'Name',
+      accessor: 'name' as const,
+      cell: (user: User) => (
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center">
+            <Users size={16} className="text-blue-500" />
+          </div>
+          <span className="font-medium text-gray-900">{user.name}</span>
+        </div>
+      )
+    },
+    {
+      header: 'Email',
+      accessor: 'email' as const,
+      cell: (user: User) => (
+        <span className="text-gray-600">{user.email}</span>
+      )
+    },
+    {
+      header: 'Role',
+      accessor: 'role' as const,
+      cell: (user: User) => (
+        <span className="font-medium text-gray-900">{user.role}</span>
+      )
+    },
+    {
+      header: 'Department',
+      accessor: 'department' as const,
+      cell: (user: User) => (
+        <span className="text-gray-600">{user.department}</span>
+      )
+    },
+    {
+      header: 'Last Active',
+      accessor: 'lastActive' as const,
+      cell: (user: User) => (
+        <span className="text-gray-600">{user.lastActive}</span>
+      )
+    },
+    {
+      header: 'Status',
+      accessor: 'status' as const,
+      cell: (user: User) => (
+        user.status === 'active' ? (
+          <div className="inline-flex items-center gap-1.5 bg-green-50 px-2.5 py-1.5 rounded">
+            <Check className="w-3.5 h-3.5 text-green-600" />
+            <span className="text-green-700 text-xs font-medium">Active</span>
+          </div>
+        ) : (
+          <div className="inline-flex items-center gap-1.5 bg-red-50 px-2.5 py-1.5 rounded">
+            <X className="w-3.5 h-3.5 text-red-600" />
+            <span className="text-red-700 text-xs font-medium">Inactive</span>
+          </div>
+        )
+      )
+    },
+    {
+      header: 'Actions',
+      accessor: 'actions' as const,
+      cell: (user: User) => (
+        <button 
+          onClick={() => {
+            setSelectedUser(user)
+            setIsOpen(true)
+          }}
+          className="text-gray-400 hover:text-gray-500 rounded-lg p-1 hover:bg-gray-100 transition-colors"
+        >
+          <MoreVertical className="w-5 h-5" />
+        </button>
+      )
+    }
+  ]
+
   return (
     <div className="p-6">
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">System Users</h1>
-          <p className="text-gray-500">Manage system users and their roles</p>
+          <p className="text-gray-500">Manage your organization's users</p>
         </div>
       </div>
 
@@ -85,69 +161,10 @@ export default function SystemUsersPage() {
         }}
       />
 
-      <div className="bg-white rounded-lg shadow-sm overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-50 border-b border-gray-200">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Active</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {users.map((user) => (
-              <tr key={user.id} className="hover:bg-gray-50 transition-colors">
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center">
-                      <Users size={16} className="text-blue-500" />
-                    </div>
-                    <span className="font-medium text-gray-900">{user.name}</span>
-                  </div>
-                </td>
-                <td className="px-6 py-4 text-gray-600">{user.email}</td>
-                <td className="px-6 py-4">
-                  <span className="font-medium text-gray-900">{user.role}</span>
-                </td>
-                <td className="px-6 py-4 text-gray-600">{user.department}</td>
-                <td className="px-6 py-4 text-gray-600">{user.lastActive}</td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  {user.status === 'active' ? (
-                    <div className="inline-flex items-center gap-1.5 bg-green-50 px-2.5 py-1.5 rounded">
-                      <Check className="w-3.5 h-3.5 text-green-600" />
-                      <span className="text-green-700 text-xs font-medium">
-                        Active
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="inline-flex items-center gap-1.5 bg-red-50 px-2.5 py-1.5 rounded">
-                      <X className="w-3.5 h-3.5 text-red-600" />
-                      <span className="text-red-700 text-xs font-medium">
-                        Inactive
-                      </span>
-                    </div>
-                  )}
-                </td>
-                <td className="px-6 py-4 text-right">
-                  <button 
-                    onClick={() => {
-                      setSelectedUser(user)
-                      setIsOpen(true)
-                    }}
-                    className="text-gray-400 hover:text-gray-500"
-                  >
-                    <MoreVertical size={20} />
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Table
+        columns={columns}
+        data={users}
+      />
 
       <BaseSidebar
         isOpen={isOpen}

@@ -7,6 +7,7 @@ import FormSidebar from '@/components/admin/shared/FormSidebar'
 import SearchHeader from '@/components/common/SearchHeader'
 import DepartmentForm from '@/components/admin/departments/DepartmentForm'
 import BaseSidebar from '@/components/admin/shared/BaseSidebar'
+import Table from '@/components/common/Table'
 
 interface Department {
   id: string
@@ -58,6 +59,76 @@ export default function DepartmentsPage() {
     }
   }
 
+  const columns = [
+    {
+      header: 'Department',
+      accessor: 'name' as const,
+      cell: (department: Department) => (
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 flex-shrink-0 rounded-lg bg-blue-50 flex items-center justify-center">
+            <Building2 className="h-5 w-5 text-blue-600" />
+          </div>
+          <div>
+            <span className="text-sm font-medium text-gray-900">{department.name}</span>
+          </div>
+        </div>
+      )
+    },
+    {
+      header: 'Description',
+      accessor: 'description' as const,
+      cell: (department: Department) => (
+        <span className="text-sm text-gray-600">{department.description}</span>
+      )
+    },
+    {
+      header: 'Manager',
+      accessor: 'manager' as const,
+      cell: (department: Department) => (
+        <div className="flex items-center gap-2">
+          <div className="h-6 w-6 rounded-full bg-gray-100 flex items-center justify-center">
+            <span className="text-xs font-medium text-gray-600">
+              {department.manager.split(' ').map(n => n[0]).join('')}
+            </span>
+          </div>
+          <span className="text-sm text-gray-600">{department.manager}</span>
+        </div>
+      )
+    },
+    {
+      header: 'Status',
+      accessor: 'status' as const,
+      cell: (department: Department) => (
+        department.status === 'active' ? (
+          <div className="inline-flex items-center gap-1.5 bg-green-50 px-2.5 py-1.5 rounded">
+            <Check className="w-3.5 h-3.5 text-green-600" />
+            <span className="text-green-700 text-xs font-medium">Active</span>
+          </div>
+        ) : (
+          <div className="inline-flex items-center gap-1.5 bg-red-50 px-2.5 py-1.5 rounded">
+            <X className="w-3.5 h-3.5 text-red-600" />
+            <span className="text-red-700 text-xs font-medium">Inactive</span>
+          </div>
+        )
+      )
+    },
+    {
+      header: 'Actions',
+      accessor: 'actions' as const,
+      cell: (department: Department) => (
+        <button 
+          onClick={() => {
+            setSelectedDepartment(department)
+            setIsOpen(true)
+          }}
+          className="text-gray-400 hover:text-gray-500 rounded-lg p-1 hover:bg-gray-100 transition-colors"
+        >
+          <MoreVertical className="w-5 h-5" />
+        </button>
+      )
+    }
+  ]
+
   return (
     <div className="p-6">
       <div className="flex justify-between items-center mb-6">
@@ -77,66 +148,10 @@ export default function DepartmentsPage() {
         }}
       />
 
-      {/* Departments Table */}
-      <div className="bg-white rounded-lg shadow-sm overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-50 border-b border-gray-200">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Manager</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {departments.map((department) => (
-              <tr key={department.id} className="hover:bg-gray-50 transition-colors">
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="flex items-center">
-                    <Building2 size={20} className="text-gray-400 mr-2" />
-                    <span className="text-sm font-medium text-gray-900">{department.name}</span>
-                  </div>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {department.description}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {department.manager}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  {department.status === 'active' ? (
-                    <div className="inline-flex items-center gap-1.5 bg-green-50 px-2.5 py-1.5 rounded">
-                      <Check className="w-3.5 h-3.5 text-green-600" />
-                      <span className="text-green-700 text-xs font-medium">
-                        Active
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="inline-flex items-center gap-1.5 bg-red-50 px-2.5 py-1.5 rounded">
-                      <X className="w-3.5 h-3.5 text-red-600" />
-                      <span className="text-red-700 text-xs font-medium">
-                        Inactive
-                      </span>
-                    </div>
-                  )}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                  <button 
-                    onClick={() => {
-                      setSelectedDepartment(department)
-                      setIsOpen(true)
-                    }}
-                    className="text-gray-400 hover:text-gray-500"
-                  >
-                    <MoreVertical size={20} />
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Table
+        columns={columns}
+        data={departments}
+      />
 
       <BaseSidebar
         isOpen={isOpen}
