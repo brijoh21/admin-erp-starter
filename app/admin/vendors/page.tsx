@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Store, Mail, Phone, MoreVertical } from 'lucide-react'
+import { Store, Mail, Phone, MoreVertical, Check, X } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import SearchHeader from '@/components/common/SearchHeader'
 import BaseSidebar from '@/components/admin/shared/BaseSidebar'
@@ -116,12 +116,21 @@ export default function VendorsPage() {
                   {vendor.totalInvoices} Invoices
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
-                  <span className={`
-                    px-2 py-1 text-xs font-medium rounded-full
-                    ${vendor.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}
-                  `}>
-                    {vendor.status.charAt(0).toUpperCase() + vendor.status.slice(1)}
-                  </span>
+                  {vendor.status === 'active' ? (
+                    <div className="inline-flex items-center gap-1.5 bg-green-50 px-2.5 py-1.5 rounded">
+                      <Check className="w-3.5 h-3.5 text-green-600" />
+                      <span className="text-green-700 text-xs font-medium">
+                        Active
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="inline-flex items-center gap-1.5 bg-red-50 px-2.5 py-1.5 rounded">
+                      <X className="w-3.5 h-3.5 text-red-600" />
+                      <span className="text-red-700 text-xs font-medium">
+                        Inactive
+                      </span>
+                    </div>
+                  )}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                   <button 

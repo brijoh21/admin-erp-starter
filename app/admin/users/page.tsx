@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Users, Mail, MoreVertical } from 'lucide-react'
+import { Users, Mail, MoreVertical, Check, X } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import SearchHeader from '@/components/common/SearchHeader'
 import BaseSidebar from '@/components/admin/shared/BaseSidebar'
@@ -115,16 +115,22 @@ export default function SystemUsersPage() {
                 </td>
                 <td className="px-6 py-4 text-gray-600">{user.department}</td>
                 <td className="px-6 py-4 text-gray-600">{user.lastActive}</td>
-                <td className="px-6 py-4">
-                  <span className={`
-                    inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-                    ${user.status === 'active' 
-                      ? 'bg-green-100 text-green-800' 
-                      : 'bg-gray-100 text-gray-800'
-                    }
-                  `}>
-                    {user.status}
-                  </span>
+                <td className="px-6 py-4 whitespace-nowrap">
+                  {user.status === 'active' ? (
+                    <div className="inline-flex items-center gap-1.5 bg-green-50 px-2.5 py-1.5 rounded">
+                      <Check className="w-3.5 h-3.5 text-green-600" />
+                      <span className="text-green-700 text-xs font-medium">
+                        Active
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="inline-flex items-center gap-1.5 bg-red-50 px-2.5 py-1.5 rounded">
+                      <X className="w-3.5 h-3.5 text-red-600" />
+                      <span className="text-red-700 text-xs font-medium">
+                        Inactive
+                      </span>
+                    </div>
+                  )}
                 </td>
                 <td className="px-6 py-4 text-right">
                   <button 
