@@ -89,37 +89,40 @@ export default function InvoicesPage() {
   return (
     <div className="p-8">
       {/* Header */}
-      <div className="flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">All Invoices</h1>
-          <p className="text-gray-500 mt-2">Manage and track all invoices</p>
+      <div className="flex flex-col gap-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-semibold text-gray-900">All Invoices</h1>
+            <p className="mt-1 text-sm text-gray-500">Manage and track all invoices</p>
+          </div>
         </div>
-        <button
-          onClick={() => {
-            setSelectedInvoice(undefined)
-            setIsUploadSidebarOpen(true)
-          }}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700 transition-colors"
-        >
-          <Plus className="w-5 h-5" />
-          Upload Invoice
-        </button>
-      </div>
 
-      {/* Controls */}
-      <div className="flex gap-4 mb-6">
-        <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-          <input
-            type="text"
-            placeholder="Search invoices..."
-            className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+        <div className="flex items-center gap-4 p-4 bg-white rounded-lg shadow-sm">
+          <div className="flex-1">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+              <input
+                type="text"
+                placeholder="Search invoices..."
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+            </div>
+          </div>
+          <button className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">
+            <Filter className="h-5 w-5" />
+            <span>Filter</span>
+          </button>
+          <button
+            onClick={() => {
+              setSelectedInvoice(undefined)
+              setIsUploadSidebarOpen(true)
+            }}
+            className="flex items-center gap-2 px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700"
+          >
+            <Plus className="h-5 w-5" />
+            <span>Upload Invoice</span>
+          </button>
         </div>
-        <button className="px-4 py-2 border border-gray-200 rounded-lg flex items-center gap-2 hover:bg-gray-50 transition-colors">
-          <Filter className="w-5 h-5" />
-          Filter
-        </button>
       </div>
 
       {/* Invoices Table */}
