@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Store, Search, Filter, Plus, MoreVertical, Mail, Phone } from 'lucide-react'
+import { Store, Mail, Phone, MoreVertical } from 'lucide-react'
+import SearchHeader from '@/components/common/SearchHeader'
 
 interface Vendor {
   id: string
@@ -41,6 +42,7 @@ export default function VendorsPage() {
   ])
   const [isLoading, setIsLoading] = useState(true)
   const [isFormOpen, setIsFormOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
 
   return (
     <div className="p-8">
@@ -52,29 +54,15 @@ export default function VendorsPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-4 p-4 bg-white rounded-lg shadow-sm">
-          <div className="flex-1">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
-              <input
-                type="text"
-                placeholder="Search vendors..."
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
-          </div>
-          <button className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">
-            <Filter className="h-5 w-5" />
-            <span>Filter</span>
-          </button>
-          <button
-            onClick={() => setIsFormOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700"
-          >
-            <Plus className="h-5 w-5" />
-            <span>Add Vendor</span>
-          </button>
-        </div>
+        <SearchHeader
+          searchPlaceholder="Search vendors..."
+          onSearch={setSearchQuery}
+          onFilter={() => {}}
+          addButton={{
+            label: "Add Vendor",
+            onClick: () => setIsFormOpen(true)
+          }}
+        />
 
         {/* Vendors Table */}
         <div className="bg-white rounded-lg shadow-sm overflow-hidden">

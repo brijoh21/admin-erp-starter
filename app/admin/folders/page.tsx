@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Folders, Search, Filter, ChevronRight, FolderOpen, FileText } from 'lucide-react'
+import SearchHeader from '@/components/common/SearchHeader'
 
 interface Folder {
   id: string
@@ -26,6 +27,7 @@ interface File {
 export default function FoldersPage() {
   const [selectedFolder, setSelectedFolder] = useState<string | null>(null)
   const [selectedWeek, setSelectedWeek] = useState<string | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
 
   const folders: Folder[] = [
     {
@@ -123,24 +125,14 @@ export default function FoldersPage() {
         )}
       </div>
 
-      {/* Controls */}
-      <div className="flex gap-4 mb-6">
-        <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-          <input
-            type="text"
-            placeholder="Search files..."
-            className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-        <button className="px-4 py-2 border border-gray-200 rounded-lg flex items-center gap-2 hover:bg-gray-50 transition-colors">
-          <Filter size={20} />
-          Filter
-        </button>
-      </div>
+      <SearchHeader
+        searchPlaceholder="Search files..."
+        onSearch={setSearchQuery}
+        onFilter={() => {}}
+      />
 
       {/* Content */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
         {!selectedFolder && folders.map((folder) => (
           <button
             key={folder.id}

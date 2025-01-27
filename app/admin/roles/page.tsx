@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Search, Plus, ShieldCheck, Save, Pencil, Filter } from 'lucide-react'
+import { Search, Plus, ShieldCheck, Save, Pencil } from 'lucide-react'
 import FormSidebar from '@/components/admin/shared/FormSidebar'
 import React from 'react'
 
@@ -58,7 +58,7 @@ export default function RolesPage() {
     }
   ])
 
-  const [selectedRole, setSelectedRole] = useState<Role | null>(null)
+  const [selectedRole, setSelectedRole] = useState<Role>(roles[0])
   const [isCreateSidebarOpen, setIsCreateSidebarOpen] = useState(false)
   const [newRole, setNewRole] = useState({
     name: '',
@@ -116,45 +116,32 @@ export default function RolesPage() {
 
   return (
     <div className="p-8">
-      <div className="flex flex-col gap-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold text-gray-900">Roles & Permissions</h1>
-            <p className="mt-1 text-sm text-gray-500">Manage user roles and access permissions</p>
-          </div>
+      <div className="flex justify-between items-center mb-8">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Roles & Permissions</h1>
+          <p className="text-gray-500 mt-2">Manage user roles and their access permissions</p>
         </div>
-
-        <div className="flex items-center gap-4 p-4 bg-white rounded-lg shadow-sm">
-          <div className="flex-1">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
-              <input
-                type="text"
-                placeholder="Search roles..."
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
-          </div>
-          <button className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">
-            <Filter className="h-5 w-5" />
-            <span>Filter</span>
-          </button>
-          <button
-            onClick={() => {
-              setSelectedRole(null)
-              setIsCreateSidebarOpen(true)
-            }}
-            className="flex items-center gap-2 px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700"
-          >
-            <Plus className="h-5 w-5" />
-            <span>Create Role</span>
-          </button>
-        </div>
+        <button 
+          onClick={() => setIsCreateSidebarOpen(true)}
+          className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700 transition-colors"
+        >
+          <Plus size={20} />
+          Create Role
+        </button>
       </div>
 
       <div className="flex gap-8">
         {/* Roles List */}
         <div className="w-1/3">
+          <div className="relative mb-4">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+            <input
+              type="text"
+              placeholder="Search roles..."
+              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
           <div className="space-y-2">
             {roles.map((role) => (
               <div key={role.id} className="relative group">
@@ -162,14 +149,14 @@ export default function RolesPage() {
                   onClick={() => setSelectedRole(role)}
                   className={`
                     w-full p-4 rounded-lg border text-left
-                    ${selectedRole?.id === role.id 
+                    ${selectedRole.id === role.id 
                       ? 'border-blue-500 bg-blue-50' 
                       : 'border-gray-200 hover:border-blue-500'
                     }
                   `}
                 >
                   <div className="flex items-start gap-3">
-                    <ShieldCheck className={`mt-1 ${selectedRole?.id === role.id ? 'text-blue-500' : 'text-gray-400'}`} size={20} />
+                    <ShieldCheck className={`mt-1 ${selectedRole.id === role.id ? 'text-blue-500' : 'text-gray-400'}`} size={20} />
                     <div>
                       <h3 className="font-medium text-gray-900">{role.name}</h3>
                       <p className="text-sm text-gray-500">{role.description}</p>
@@ -190,8 +177,8 @@ export default function RolesPage() {
         {/* Permissions Table */}
         <div className="flex-1 bg-white rounded-lg border border-gray-200">
           <div className="p-6 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Permissions for {selectedRole?.name}</h2>
-            <p className="text-sm text-gray-500 mt-1">{selectedRole?.description}</p>
+            <h2 className="text-lg font-semibold text-gray-900">Permissions for {selectedRole.name}</h2>
+            <p className="text-sm text-gray-500 mt-1">{selectedRole.description}</p>
           </div>
           
           <div className="p-6">
@@ -221,7 +208,7 @@ export default function RolesPage() {
                             <div className="flex items-center justify-center">
                               <input
                                 type="checkbox"
-                                checked={selectedRole?.permissions[module][action as keyof typeof selectedRole.permissions[typeof module]]}
+                                checked={selectedRole.permissions[module][action as keyof typeof selectedRole.permissions[typeof module]]}
                                 className="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-not-allowed"
                                 disabled
                               />

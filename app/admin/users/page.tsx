@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Search, Plus, Users, Mail, Save } from 'lucide-react'
 import FormSidebar from '@/components/admin/shared/FormSidebar'
+import SearchHeader from '@/components/common/SearchHeader'
 
 interface User {
   id: string
@@ -20,6 +21,7 @@ interface Role {
 }
 
 export default function SystemUsersPage() {
+  const [searchQuery, setSearchQuery] = useState('')
   // Sample roles data - in production, this would be fetched from the roles API
   const [roles] = useState<Role[]>([
     { id: '1', name: 'Admin' },
@@ -83,27 +85,19 @@ export default function SystemUsersPage() {
           <h1 className="text-2xl font-bold text-gray-900">System Users</h1>
           <p className="text-gray-500 mt-2">Manage system users and their roles</p>
         </div>
-        <button
-          onClick={() => setIsCreateSidebarOpen(true)}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700 transition-colors"
-        >
-          <Plus size={20} />
-          Add User
-        </button>
       </div>
 
-      <div className="bg-white rounded-lg border border-gray-200">
-        <div className="p-4 border-b border-gray-200">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-            <input
-              type="text"
-              placeholder="Search users..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-        </div>
+      <SearchHeader
+        searchPlaceholder="Search users..."
+        onSearch={setSearchQuery}
+        onFilter={() => {}}
+        addButton={{
+          label: "Add User",
+          onClick: () => setIsCreateSidebarOpen(true)
+        }}
+      />
 
+      <div className="bg-white rounded-lg border border-gray-200 mt-6">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>

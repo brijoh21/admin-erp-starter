@@ -1,8 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { FileText, Search, Filter, Plus, MoreVertical, Download, Eye } from 'lucide-react'
+import { FileText, MoreVertical, Download, Eye } from 'lucide-react'
 import InvoiceSidebar from '@/components/admin/invoices/InvoiceSidebar'
+import SearchHeader from '@/components/common/SearchHeader'
 import { Invoice } from '@/types/invoice'
 import { toast } from 'react-hot-toast'
 import { format } from 'date-fns'
@@ -37,6 +38,7 @@ export default function InvoicesPage() {
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | undefined>(undefined)
   const [invoices, setInvoices] = useState<Invoice[]>(sampleInvoices)
   const [vendors, setVendors] = useState<Array<{ id: string; name: string }>>([])
+  const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
     // Fetch vendors from the API
@@ -97,32 +99,18 @@ export default function InvoicesPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-4 p-4 bg-white rounded-lg shadow-sm">
-          <div className="flex-1">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
-              <input
-                type="text"
-                placeholder="Search invoices..."
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
-          </div>
-          <button className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">
-            <Filter className="h-5 w-5" />
-            <span>Filter</span>
-          </button>
-          <button
-            onClick={() => {
+        <SearchHeader
+          searchPlaceholder="Search invoices..."
+          onSearch={setSearchQuery}
+          onFilter={() => {}}
+          addButton={{
+            label: "Upload Invoice",
+            onClick: () => {
               setSelectedInvoice(undefined)
               setIsUploadSidebarOpen(true)
-            }}
-            className="flex items-center gap-2 px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700"
-          >
-            <Plus className="h-5 w-5" />
-            <span>Upload Invoice</span>
-          </button>
-        </div>
+            }
+          }}
+        />
       </div>
 
       {/* Invoices Table */}
