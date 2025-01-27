@@ -21,6 +21,9 @@ interface MenuItem {
   name: string
   path: string
   icon: any
+  iconColor: string
+  bgColor: string
+  activeBg: string
 }
 
 interface MenuSection {
@@ -39,12 +42,18 @@ export default function Sidebar() {
         {
           name: 'Dashboard',
           path: '/admin/dashboard',
-          icon: LayoutDashboard
+          icon: LayoutDashboard,
+          iconColor: 'text-purple-600',
+          bgColor: 'bg-purple-50',
+          activeBg: 'bg-purple-600'
         },
         {
           name: 'All Invoices',
           path: '/admin/invoices',
-          icon: FileText
+          icon: FileText,
+          iconColor: 'text-blue-600',
+          bgColor: 'bg-blue-50',
+          activeBg: 'bg-blue-600'
         }
       ]
     },
@@ -54,17 +63,26 @@ export default function Sidebar() {
         {
           name: 'Departments',
           path: '/admin/departments',
-          icon: Building2
+          icon: Building2,
+          iconColor: 'text-emerald-600',
+          bgColor: 'bg-emerald-50',
+          activeBg: 'bg-emerald-600'
         },
         {
           name: 'Folders',
           path: '/admin/folders',
-          icon: Folders
+          icon: Folders,
+          iconColor: 'text-amber-600',
+          bgColor: 'bg-amber-50',
+          activeBg: 'bg-amber-600'
         },
         {
           name: 'Vendors',
           path: '/admin/vendors',
-          icon: Store
+          icon: Store,
+          iconColor: 'text-indigo-600',
+          bgColor: 'bg-indigo-50',
+          activeBg: 'bg-indigo-600'
         }
       ]
     },
@@ -74,12 +92,18 @@ export default function Sidebar() {
         {
           name: 'System Users',
           path: '/admin/users',
-          icon: Users
+          icon: Users,
+          iconColor: 'text-rose-600',
+          bgColor: 'bg-rose-50',
+          activeBg: 'bg-rose-600'
         },
         {
           name: 'Roles & Permissions',
           path: '/admin/roles',
-          icon: ShieldCheck
+          icon: ShieldCheck,
+          iconColor: 'text-teal-600',
+          bgColor: 'bg-teal-50',
+          activeBg: 'bg-teal-600'
         }
       ]
     }
@@ -133,31 +157,49 @@ export default function Sidebar() {
                     key={itemIndex}
                     href={item.path}
                     className={`
-                      flex items-center gap-2 px-3 py-2 rounded-lg
-                      ${isActive 
-                        ? 'bg-blue-50 text-blue-600 font-medium' 
-                        : 'text-gray-600 hover:bg-gray-50'
-                      }
-                      transition-colors duration-200
+                      flex items-center rounded-md
+                      transition-all duration-300
                       relative
                       group
+                      overflow-hidden
                       ${isCollapsed ? 'justify-center' : ''}
                     `}
                   >
-                    <Icon 
-                      size={22}
-                      className={`
-                        ${isActive ? 'text-blue-600' : ''}
-                        transition-all duration-200
-                      `} 
-                    />
-                    <span className={`
-                      ${isCollapsed ? 'hidden' : 'block'}
-                      transition-all duration-200
-                      whitespace-nowrap
+                    <div className={`
+                      h-12 w-12 flex items-center justify-center
+                      ${isActive ? 'bg-gradient-to-r from-emerald-500 to-green-500' : 'bg-gray-50'}
+                      transition-all duration-300
+                      transform
+                      ${isActive ? 'scale-100' : 'group-hover:scale-95'}
                     `}>
-                      {item.name}
-                    </span>
+                      <Icon 
+                        size={20}
+                        className={`
+                          ${isActive ? 'text-white' : 'text-gray-500'}
+                          transition-all duration-300
+                          transform
+                          ${isActive ? 'rotate-0' : 'group-hover:-rotate-12'}
+                        `} 
+                      />
+                    </div>
+                    <div className={`
+                      flex-1 flex items-center
+                      px-3 h-12
+                      ${isCollapsed ? 'hidden' : 'block'}
+                      ${isActive ? 'bg-emerald-50' : 'hover:bg-gray-50'}
+                      transition-all duration-300
+                      transform origin-left
+                      ${isActive ? 'translate-x-0' : 'group-hover:translate-x-1'}
+                    `}>
+                      <span className={`
+                        whitespace-nowrap
+                        ${isActive ? 'text-emerald-600' : 'text-gray-600'}
+                        ${isActive ? 'font-medium' : ''}
+                        transition-all duration-300
+                      `}>
+                        {item.name}
+                      </span>
+                    </div>
                     
                     {/* Tooltip for collapsed state */}
                     {isCollapsed && (
@@ -166,7 +208,7 @@ export default function Sidebar() {
                         bg-gray-900 text-white text-sm
                         invisible opacity-0 -translate-x-3
                         group-hover:visible group-hover:opacity-100 group-hover:translate-x-0
-                        transition-all duration-200
+                        transition-all duration-300
                         whitespace-nowrap
                         z-50
                       ">
@@ -185,12 +227,14 @@ export default function Sidebar() {
           <button 
             onClick={() => {/* Add logout logic here */}}
             className={`
-              w-full flex items-center gap-3 px-3 py-2 
-              text-gray-600 hover:bg-gray-50 rounded-lg transition-colors
+              w-full flex items-center gap-3 px-3 py-2.5
+              text-gray-600 hover:bg-gray-50 rounded-md transition-all duration-300
               ${isCollapsed ? 'justify-center' : ''}
             `}
           >
-            <LogOut size={22} />
+            <div className="h-10 w-10 flex items-center justify-center rounded-md bg-gray-50">
+              <LogOut size={20} className="text-gray-500" />
+            </div>
             <span className={isCollapsed ? 'hidden' : 'block'}>Logout</span>
           </button>
         </div>
