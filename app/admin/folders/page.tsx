@@ -1,192 +1,167 @@
 'use client'
 
 import { useState } from 'react'
-import { Folders, Search, Filter, ChevronRight, FolderOpen, FileText } from 'lucide-react'
+import { Folder, Users, MoreVertical } from 'lucide-react'
+import { toast } from 'react-hot-toast'
 import SearchHeader from '@/components/common/SearchHeader'
+import BaseSidebar from '@/components/admin/shared/BaseSidebar'
+import FolderForm from '@/components/admin/folders/FolderForm'
 
 interface Folder {
   id: string
   name: string
+  description: string
+  department: string
   totalFiles: number
-  weeks: Week[]
-}
-
-interface Week {
-  id: string
-  name: string
-  files: File[]
-}
-
-interface File {
-  id: string
-  name: string
-  uploadedAt: string
-  uploadedBy: string
+  status: 'active' | 'inactive'
 }
 
 export default function FoldersPage() {
-  const [selectedFolder, setSelectedFolder] = useState<string | null>(null)
-  const [selectedWeek, setSelectedWeek] = useState<string | null>(null)
-  const [searchQuery, setSearchQuery] = useState('')
-
-  const folders: Folder[] = [
+  const [folders, setFolders] = useState<Folder[]>([
     {
       id: '1',
-      name: 'Technology',
-      totalFiles: 24,
-      weeks: [
-        {
-          id: 'w1',
-          name: 'Week 1 - Jan 2024',
-          files: [
-            { id: 'f1', name: 'Tech_Invoice_001.pdf', uploadedAt: '2024-01-02', uploadedBy: 'John Smith' },
-            { id: 'f2', name: 'Tech_Invoice_002.pdf', uploadedAt: '2024-01-03', uploadedBy: 'Sarah Johnson' }
-          ]
-        },
-        {
-          id: 'w2',
-          name: 'Week 2 - Jan 2024',
-          files: [
-            { id: 'f3', name: 'Tech_Invoice_003.pdf', uploadedAt: '2024-01-09', uploadedBy: 'Mike Wilson' }
-          ]
-        }
-      ]
+      name: 'Invoices 2024',
+      description: 'All invoices for the year 2024',
+      department: 'Finance',
+      totalFiles: 45,
+      status: 'active'
     },
     {
       id: '2',
-      name: 'Marketing',
-      totalFiles: 18,
-      weeks: [
-        {
-          id: 'w3',
-          name: 'Week 1 - Jan 2024',
-          files: [
-            { id: 'f4', name: 'Marketing_Invoice_001.pdf', uploadedAt: '2024-01-02', uploadedBy: 'Emily Brown' }
-          ]
-        }
-      ]
+      name: 'Marketing Materials',
+      description: 'Marketing assets and documents',
+      department: 'Marketing',
+      totalFiles: 32,
+      status: 'active'
     },
     {
       id: '3',
-      name: 'Administration',
-      totalFiles: 32,
-      weeks: [
-        {
-          id: 'w4',
-          name: 'Week 1 - Jan 2024',
-          files: [
-            { id: 'f5', name: 'Admin_Invoice_001.pdf', uploadedAt: '2024-01-02', uploadedBy: 'David Lee' },
-            { id: 'f6', name: 'Admin_Invoice_002.pdf', uploadedAt: '2024-01-04', uploadedBy: 'Lisa Wang' }
-          ]
-        }
-      ]
+      name: 'HR Documents',
+      description: 'Employee records and policies',
+      department: 'HR',
+      totalFiles: 28,
+      status: 'inactive'
     }
-  ]
+  ])
 
-  const selectedFolderData = folders.find(f => f.id === selectedFolder)
-  const selectedWeekData = selectedFolderData?.weeks.find(w => w.id === selectedWeek)
+  const [isOpen, setIsOpen] = useState(false)
+  const [selectedFolder, setSelectedFolder] = useState<Folder | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const handleSubmit = async (data: any) => {
+    try {
+      // Add your API call here
+      console.log('Submitting:', data)
+      toast.success(selectedFolder ? 'Folder updated successfully' : 'Folder created successfully')
+      setIsOpen(false)
+      setSelectedFolder(null)
+    } catch (error) {
+      console.error('Error:', error)
+      toast.error('Failed to save folder')
+    }
+  }
 
   return (
-    <div className="p-8">
-      <div className="flex justify-between items-center mb-8">
+    <div className="p-6">
+      <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Document Library</h1>
-          <p className="text-gray-500 mt-2">Browse and manage your documents by department</p>
+          <h1 className="text-2xl font-bold text-gray-900">Folders</h1>
+          <p className="text-gray-500">Manage your organization's document folders</p>
         </div>
       </div>
 
-      {/* Navigation */}
-      <div className="flex items-center gap-2 text-sm text-gray-600 mb-6">
-        <button 
-          onClick={() => {
-            setSelectedFolder(null)
-            setSelectedWeek(null)
-          }}
-          className="hover:text-blue-600 transition-colors"
-        >
-          Departments
-        </button>
-        {selectedFolder && (
-          <>
-            <ChevronRight size={16} />
-            <button 
-              onClick={() => setSelectedWeek(null)}
-              className="hover:text-blue-600 transition-colors"
-            >
-              {selectedFolderData?.name}
-            </button>
-          </>
-        )}
-        {selectedWeek && (
-          <>
-            <ChevronRight size={16} />
-            <span className="text-gray-900">{selectedWeekData?.name}</span>
-          </>
-        )}
-      </div>
-
       <SearchHeader
-        searchPlaceholder="Search files..."
+        searchPlaceholder="Search folders..."
         onSearch={setSearchQuery}
         onFilter={() => {}}
+        addButton={{
+          label: "Create Folder",
+          onClick: () => setIsOpen(true)
+        }}
       />
 
-      {/* Content */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-        {!selectedFolder && folders.map((folder) => (
-          <button
-            key={folder.id}
-            onClick={() => setSelectedFolder(folder.id)}
-            className="group p-6 bg-white rounded-xl shadow-sm border border-gray-200 hover:border-blue-500 hover:shadow-md transition-all duration-200 text-left"
-          >
-            <div className="flex items-start gap-4">
-              <div className="p-3 bg-blue-50 rounded-lg group-hover:bg-blue-100 transition-colors">
-                <Folders className="w-6 h-6 text-blue-600" />
-              </div>
-              <div>
-                <h3 className="font-medium text-gray-900 group-hover:text-blue-600 transition-colors">{folder.name}</h3>
-                <p className="text-sm text-gray-500 mt-1">{folder.totalFiles} files</p>
-              </div>
-            </div>
-          </button>
-        ))}
-
-        {selectedFolder && !selectedWeek && selectedFolderData?.weeks.map((week) => (
-          <button
-            key={week.id}
-            onClick={() => setSelectedWeek(week.id)}
-            className="group p-6 bg-white rounded-xl shadow-sm border border-gray-200 hover:border-blue-500 hover:shadow-md transition-all duration-200 text-left"
-          >
-            <div className="flex items-start gap-4">
-              <div className="p-3 bg-blue-50 rounded-lg group-hover:bg-blue-100 transition-colors">
-                <FolderOpen className="w-6 h-6 text-blue-600" />
-              </div>
-              <div>
-                <h3 className="font-medium text-gray-900 group-hover:text-blue-600 transition-colors">{week.name}</h3>
-                <p className="text-sm text-gray-500 mt-1">{week.files.length} files</p>
-              </div>
-            </div>
-          </button>
-        ))}
-
-        {selectedWeek && selectedWeekData?.files.map((file) => (
-          <div
-            key={file.id}
-            className="p-6 bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-all duration-200"
-          >
-            <div className="flex items-start gap-4">
-              <div className="p-3 bg-gray-50 rounded-lg">
-                <FileText className="w-6 h-6 text-gray-600" />
-              </div>
-              <div>
-                <h3 className="font-medium text-gray-900">{file.name}</h3>
-                <p className="text-sm text-gray-500 mt-1">Uploaded on {new Date(file.uploadedAt).toLocaleDateString()}</p>
-                <p className="text-sm text-gray-500">By {file.uploadedBy}</p>
-              </div>
-            </div>
-          </div>
-        ))}
+      {/* Folders Table */}
+      <div className="bg-white rounded-lg shadow-sm overflow-hidden">
+        <table className="w-full">
+          <thead className="bg-gray-50 border-b border-gray-200">
+            <tr>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Folder</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Files</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {folders.map((folder) => (
+              <tr key={folder.id} className="hover:bg-gray-50 transition-colors">
+                <td className="px-6 py-4 whitespace-nowrap">
+                  <div className="flex items-center">
+                    <Folder size={20} className="text-gray-400 mr-2" />
+                    <div>
+                      <div className="text-sm font-medium text-gray-900">{folder.name}</div>
+                      <div className="text-sm text-gray-500">{folder.description}</div>
+                    </div>
+                  </div>
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap">
+                  <div className="flex items-center">
+                    <Users size={16} className="text-gray-400 mr-2" />
+                    <span className="text-sm text-gray-900">{folder.department}</span>
+                  </div>
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  {folder.totalFiles} Files
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap">
+                  <span className={`
+                    px-2 py-1 text-xs font-medium rounded-full
+                    ${folder.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}
+                  `}>
+                    {folder.status.charAt(0).toUpperCase() + folder.status.slice(1)}
+                  </span>
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                  <button 
+                    onClick={() => {
+                      setSelectedFolder(folder)
+                      setIsOpen(true)
+                    }}
+                    className="text-gray-400 hover:text-gray-500"
+                  >
+                    <MoreVertical size={20} />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
+
+      <BaseSidebar
+        isOpen={isOpen}
+        onClose={() => {
+          setIsOpen(false)
+          setSelectedFolder(null)
+        }}
+        title={selectedFolder ? 'Edit Folder' : 'Create Folder'}
+        subtitle={selectedFolder 
+          ? 'Update the folder information below' 
+          : 'Fill in the information below to create a new folder'
+        }
+        onSubmit={handleSubmit}
+        submitLabel={selectedFolder ? 'Save Changes' : 'Create Folder'}
+      >
+        <FolderForm
+          initialData={selectedFolder ? {
+            name: selectedFolder.name,
+            description: selectedFolder.description,
+            department: selectedFolder.department,
+            status: selectedFolder.status
+          } : undefined}
+          onSubmit={handleSubmit}
+        />
+      </BaseSidebar>
     </div>
   )
 } 

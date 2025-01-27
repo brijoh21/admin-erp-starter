@@ -2,8 +2,8 @@
 
 import { useState } from 'react'
 import { Search, Plus, ShieldCheck, Save, Pencil } from 'lucide-react'
-import FormSidebar from '@/components/admin/shared/FormSidebar'
-import React from 'react'
+import SearchHeader from '@/components/common/SearchHeader'
+import BaseSidebar from '@/components/admin/shared/BaseSidebar'
 
 interface Role {
   id: string
@@ -59,89 +59,60 @@ export default function RolesPage() {
   ])
 
   const [selectedRole, setSelectedRole] = useState<Role>(roles[0])
-  const [isCreateSidebarOpen, setIsCreateSidebarOpen] = useState(false)
-  const [newRole, setNewRole] = useState({
-    name: '',
-    description: '',
-    permissions: Object.fromEntries(
-      Object.values(MODULES).flat().map(module => [
-        module,
-        { read: false, create: false, edit: false, delete: false }
-      ])
-    )
-  })
-
-  const [isEditMode, setIsEditMode] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
   const [editingRole, setEditingRole] = useState<Role | null>(null)
 
-  const handleCreateRole = () => {
-    if (!newRole.name) return
-
-    const role: Role = {
-      id: (roles.length + 1).toString(),
-      ...newRole
+  const handleSubmit = async (data: any) => {
+    try {
+      if (editingRole) {
+        const updatedRoles = roles.map(role => 
+          role.id === editingRole.id ? { ...editingRole, ...data } : role
+        )
+        setRoles(updatedRoles)
+      } else {
+        const newRole: Role = {
+          id: (roles.length + 1).toString(),
+          name: data.name,
+          description: data.description,
+          permissions: Object.fromEntries(
+            Object.values(MODULES).flat().map(module => [
+              module,
+              { read: false, create: false, edit: false, delete: false }
+            ])
+          )
+        }
+        setRoles([...roles, newRole])
+      }
+      setIsOpen(false)
+      setEditingRole(null)
+    } catch (error) {
+      console.error('Error:', error)
     }
-
-    setRoles([...roles, role])
-    setNewRole({
-      name: '',
-      description: '',
-      permissions: Object.fromEntries(
-        Object.values(MODULES).flat().map(module => [
-          module,
-          { read: false, create: false, edit: false, delete: false }
-        ])
-      )
-    })
-    setIsCreateSidebarOpen(false)
-  }
-
-  const handleEditRole = () => {
-    if (!editingRole?.name) return
-
-    const updatedRoles = roles.map(role => 
-      role.id === editingRole.id ? editingRole : role
-    )
-    setRoles(updatedRoles)
-    setEditingRole(null)
-    setIsCreateSidebarOpen(false)
-    setIsEditMode(false)
-  }
-
-  const startEditing = (role: Role) => {
-    setEditingRole(role)
-    setIsEditMode(true)
-    setIsCreateSidebarOpen(true)
   }
 
   return (
-    <div className="p-8">
-      <div className="flex justify-between items-center mb-8">
+    <div className="p-6">
+      <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Roles & Permissions</h1>
-          <p className="text-gray-500 mt-2">Manage user roles and their access permissions</p>
+          <p className="text-gray-500">Manage user roles and their access permissions</p>
         </div>
-        <button 
-          onClick={() => setIsCreateSidebarOpen(true)}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700 transition-colors"
-        >
-          <Plus size={20} />
-          Create Role
-        </button>
       </div>
+
+      <SearchHeader
+        searchPlaceholder="Search roles..."
+        onSearch={setSearchQuery}
+        onFilter={() => {}}
+        addButton={{
+          label: "Create Role",
+          onClick: () => setIsOpen(true)
+        }}
+      />
 
       <div className="flex gap-8">
         {/* Roles List */}
         <div className="w-1/3">
-          <div className="relative mb-4">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-            <input
-              type="text"
-              placeholder="Search roles..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-
           <div className="space-y-2">
             {roles.map((role) => (
               <div key={role.id} className="relative group">
@@ -164,7 +135,10 @@ export default function RolesPage() {
                   </div>
                 </button>
                 <button
-                  onClick={() => startEditing(role)}
+                  onClick={() => {
+                    setEditingRole(role)
+                    setIsOpen(true)
+                  }}
                   className="absolute right-2 top-1/2 -translate-y-1/2 p-2 opacity-0 group-hover:opacity-100 transition-opacity"
                 >
                   <Pencil size={16} className="text-gray-500 hover:text-blue-600" />
@@ -174,191 +148,109 @@ export default function RolesPage() {
           </div>
         </div>
 
-        {/* Permissions Table */}
-        <div className="flex-1 bg-white rounded-lg border border-gray-200">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Permissions for {selectedRole.name}</h2>
-            <p className="text-sm text-gray-500 mt-1">{selectedRole.description}</p>
+        {/* Permissions Section */}
+        <div className="w-2/3 bg-white rounded-lg shadow-sm p-6">
+          <div className="bg-gray-50 -mx-6 px-6 py-4 border-b border-gray-200">
+            <h2 className="text-lg font-semibold text-gray-900">Permissions</h2>
+            <p className="text-sm text-gray-500 mt-1">Configure access levels for each module</p>
           </div>
-          
-          <div className="p-6">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-gray-200">
-                  <th className="text-left pb-4 font-semibold text-gray-900 w-1/3">Module</th>
-                  <th className="text-center pb-4 font-semibold text-gray-900 w-1/6">Read</th>
-                  <th className="text-center pb-4 font-semibold text-gray-900 w-1/6">Create</th>
-                  <th className="text-center pb-4 font-semibold text-gray-900 w-1/6">Edit</th>
-                  <th className="text-center pb-4 font-semibold text-gray-900 w-1/6">Delete</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Object.entries(MODULES).map(([section, modules]) => (
-                  <React.Fragment key={section}>
-                    <tr>
-                      <td colSpan={5} className="pt-6 pb-2">
-                        <h3 className="font-bold text-gray-900 text-sm uppercase tracking-wider">{section}</h3>
-                      </td>
-                    </tr>
-                    {modules.map(module => (
-                      <tr key={module} className="border-b border-gray-100 hover:bg-gray-50">
-                        <td className="py-4 pl-4 text-gray-900 font-medium capitalize">{module}</td>
+
+          <div className="mt-6 space-y-8">
+            {Object.entries(MODULES).map(([section, modules]) => (
+              <div key={section} className="space-y-4">
+                <h3 className="text-sm font-medium text-gray-500">{section}</h3>
+                <div className="space-y-4">
+                  {modules.map((module) => (
+                    <div key={module} className="flex items-center justify-between bg-gray-50 p-4 rounded-lg">
+                      <span className="text-sm font-medium text-gray-700 capitalize">{module}</span>
+                      <div className="flex items-center gap-4">
                         {['read', 'create', 'edit', 'delete'].map((action) => (
-                          <td key={action} className="py-4">
-                            <div className="flex items-center justify-center">
-                              <input
-                                type="checkbox"
-                                checked={selectedRole.permissions[module][action as keyof typeof selectedRole.permissions[typeof module]]}
-                                className="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-not-allowed"
-                                disabled
-                              />
-                            </div>
-                          </td>
+                          <label key={action} className="flex items-center gap-2">
+                            <input
+                              type="checkbox"
+                              checked={selectedRole.permissions[module]?.[action as keyof typeof selectedRole.permissions[typeof module]] || false}
+                              onChange={(e) => {
+                                const updatedRole = {
+                                  ...selectedRole,
+                                  permissions: {
+                                    ...selectedRole.permissions,
+                                    [module]: {
+                                      ...selectedRole.permissions[module],
+                                      [action]: e.target.checked
+                                    }
+                                  }
+                                }
+                                setSelectedRole(updatedRole)
+                              }}
+                              className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                            />
+                            <span className="text-xs font-medium text-gray-800 capitalize">{action}</span>
+                          </label>
                         ))}
-                      </tr>
-                    ))}
-                  </React.Fragment>
-                ))}
-              </tbody>
-            </table>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Create/Edit Role Sidebar */}
-      <FormSidebar
-        isOpen={isCreateSidebarOpen}
+      <BaseSidebar
+        isOpen={isOpen}
         onClose={() => {
-          setIsCreateSidebarOpen(false)
-          setIsEditMode(false)
+          setIsOpen(false)
           setEditingRole(null)
         }}
-        title={isEditMode ? "Edit Role" : "Create New Role"}
+        title={editingRole ? 'Edit Role' : 'Create Role'}
+        subtitle={editingRole 
+          ? 'Update the role information below' 
+          : 'Fill in the information below to create a new role'
+        }
+        onSubmit={handleSubmit}
+        submitLabel={editingRole ? 'Save Changes' : 'Create Role'}
       >
-        <div className="flex flex-col h-full">
-          <div className="flex-1 space-y-6">
-            <div>
-              <label className="block text-sm font-semibold text-gray-800 mb-2">
-                Role Name
-              </label>
-              <input
-                type="text"
-                value={isEditMode ? editingRole?.name : newRole.name}
-                onChange={(e) => {
-                  if (isEditMode && editingRole) {
-                    setEditingRole({ ...editingRole, name: e.target.value })
-                  } else {
-                    setNewRole({ ...newRole, name: e.target.value })
-                  }
-                }}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 placeholder-gray-500"
-                placeholder="Enter role name"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold text-gray-800 mb-2">
-                Description
-              </label>
-              <textarea
-                value={isEditMode ? editingRole?.description : newRole.description}
-                onChange={(e) => {
-                  if (isEditMode && editingRole) {
-                    setEditingRole({ ...editingRole, description: e.target.value })
-                  } else {
-                    setNewRole({ ...newRole, description: e.target.value })
-                  }
-                }}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 placeholder-gray-500"
-                placeholder="Enter role description"
-                rows={3}
-              />
-            </div>
-
-            <div className="flex-1 overflow-y-auto">
-              <h3 className="font-bold text-gray-900 mb-4">Permissions</h3>
-              <div className="space-y-6">
-                {Object.entries(MODULES).map(([section, modules]) => (
-                  <div key={section} className="bg-white rounded-lg">
-                    <h4 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4">{section}</h4>
-                    <div className="space-y-4">
-                      {modules.map(module => (
-                        <div key={module} className="bg-gray-50 rounded-lg p-4">
-                          <div className="flex items-center mb-3">
-                            <span className="text-base font-semibold text-gray-900 capitalize">{module}</span>
-                          </div>
-                          <div className="flex items-center gap-4">
-                            {['read', 'create', 'edit', 'delete'].map((action) => (
-                              <label key={action} className="flex items-center gap-1.5 hover:bg-gray-100 p-1.5 rounded transition-colors">
-                                <input
-                                  type="checkbox"
-                                  checked={isEditMode 
-                                    ? editingRole?.permissions[module][action as keyof typeof editingRole.permissions[typeof module]]
-                                    : newRole.permissions[module][action as keyof typeof newRole.permissions[typeof module]]
-                                  }
-                                  onChange={(e) => {
-                                    if (isEditMode && editingRole) {
-                                      setEditingRole({
-                                        ...editingRole,
-                                        permissions: {
-                                          ...editingRole.permissions,
-                                          [module]: {
-                                            ...editingRole.permissions[module],
-                                            [action]: e.target.checked
-                                          }
-                                        }
-                                      })
-                                    } else {
-                                      setNewRole({
-                                        ...newRole,
-                                        permissions: {
-                                          ...newRole.permissions,
-                                          [module]: {
-                                            ...newRole.permissions[module],
-                                            [action]: e.target.checked
-                                          }
-                                        }
-                                      })
-                                    }
-                                  }}
-                                  className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                                />
-                                <span className="text-xs font-medium text-gray-800 capitalize">{action}</span>
-                              </label>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+        <div className="space-y-6">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Role Name
+            </label>
+            <input
+              type="text"
+              value={editingRole?.name || ''}
+              onChange={(e) => {
+                if (editingRole) {
+                  setEditingRole({ ...editingRole, name: e.target.value })
+                }
+              }}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm
+                focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400
+                placeholder-gray-400 text-gray-900 transition-colors"
+              placeholder="Enter role name"
+            />
           </div>
 
-          <div className="sticky bottom-0 bg-white border-t border-gray-200 pt-4 pb-4 mt-8">
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={() => {
-                  setIsCreateSidebarOpen(false)
-                  setIsEditMode(false)
-                  setEditingRole(null)
-                }}
-                className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-800"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={isEditMode ? handleEditRole : handleCreateRole}
-                className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700"
-              >
-                <Save size={18} />
-                {isEditMode ? 'Save Changes' : 'Create Role'}
-              </button>
-            </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Description
+            </label>
+            <textarea
+              value={editingRole?.description || ''}
+              onChange={(e) => {
+                if (editingRole) {
+                  setEditingRole({ ...editingRole, description: e.target.value })
+                }
+              }}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm
+                focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400
+                placeholder-gray-400 text-gray-900 transition-colors"
+              placeholder="Enter role description"
+              rows={3}
+            />
           </div>
         </div>
-      </FormSidebar>
+      </BaseSidebar>
     </div>
   )
 } 

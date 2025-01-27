@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { X, Save, Trash, Upload, Loader2, Info, FileText } from 'lucide-react'
+import { X, Save, Trash, Upload, Loader2, Info, FileText, Calendar, Building2, Store, MessageSquare } from 'lucide-react'
 import Image from 'next/image'
 import { toast } from 'sonner'
 import { Invoice } from '@/types/invoice'
@@ -28,13 +28,14 @@ export default function InvoiceSidebar({
     invoiceNumber: new Date().getTime().toString(),
     vendorName: '',
     date: new Date().toISOString().split('T')[0],
+    dueDate: new Date().toISOString().split('T')[0],
     status: 'pending',
     department: '',
     notes: '',
     fileUrl: '',
     files: [],
     uploadedAt: new Date().toISOString(),
-    uploadedBy: 'John Doe' // This should be replaced with actual logged-in user
+    uploadedBy: 'John Doe'
   }
 
   const [editedInvoice, setEditedInvoice] = useState<Invoice>(invoice || defaultInvoice)
@@ -42,6 +43,7 @@ export default function InvoiceSidebar({
   const [filePreviews, setFilePreviews] = useState<string[]>(invoice?.files || [])
   const [isUploading, setIsUploading] = useState<boolean>(false)
   const [isSaving, setIsSaving] = useState<boolean>(false)
+  const [dragActive, setDragActive] = useState<boolean>(false)
 
   const monthOptions = Array.from({ length: 12 }, (_, i) => {
     const date = new Date()
@@ -57,12 +59,7 @@ export default function InvoiceSidebar({
   }, [invoice])
 
   const MAX_FILE_SIZE = 5 * 1024 * 1024
-  const SUPPORTED_FORMATS = [
-    'application/pdf',
-    'image/jpeg',
-    'image/png',
-    'image/jpg'
-  ]
+  const SUPPORTED_FORMATS = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg']
 
   const formatFileSize = (bytes: number) => {
     if (bytes === 0) return '0 Bytes'
@@ -72,8 +69,32 @@ export default function InvoiceSidebar({
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
   }
 
+  const handleDrag = (e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (e.type === "dragenter" || e.type === "dragover") {
+      setDragActive(true)
+    } else if (e.type === "dragleave") {
+      setDragActive(false)
+    }
+  }
+
+  const handleDrop = async (e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setDragActive(false)
+    
+    const files = Array.from(e.dataTransfer.files)
+    await processFiles(files)
+  }
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || [])
+    await processFiles(files)
+    e.target.value = ''
+  }
+
+  const processFiles = async (files: File[]) => {
     const validFiles: File[] = []
     const newPreviews: string[] = []
 
@@ -104,7 +125,6 @@ export default function InvoiceSidebar({
 
     setSelectedFiles(prev => [...prev, ...validFiles])
     setFilePreviews(prev => [...prev, ...newPreviews])
-    e.target.value = ''
   }
 
   const removeFile = (index: number) => {
@@ -161,54 +181,57 @@ export default function InvoiceSidebar({
     <>
       {isOpen && (
         <div 
-          className="fixed inset-0 bg-black/50 transition-opacity z-40"
+          className="fixed inset-0 bg-black/30 backdrop-blur-sm transition-opacity z-40"
           onClick={onClose}
         />
       )}
 
-      <div className={`fixed right-0 top-0 h-screen w-[400px] bg-gray-50 shadow-2xl
-        transform transition-transform duration-300 z-50
+      <div className={`fixed right-0 top-0 h-screen w-[450px] bg-white shadow-2xl
+        transform transition-transform duration-300 ease-in-out z-50
         ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}>
         <form onSubmit={handleSubmit} className="h-full flex flex-col">
-          {/* Header */}
-          <div className="px-6 py-4 bg-white border-b border-gray-200 flex justify-between items-center">
-            <h2 className="text-lg font-semibold text-gray-900">
-              {invoice ? 'Edit Invoice' : 'Upload Invoice'}
-            </h2>
-            <button 
-              type="button"
-              className="text-gray-400 hover:text-gray-500"
-              onClick={onClose}
-            >
-              <X className="h-5 w-5" />
-            </button>
+          {/* Header with gradient */}
+          <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-5">
+            <div className="flex justify-between items-center">
+              <div>
+                <h2 className="text-xl font-semibold text-white">
+                  {invoice ? 'Edit Invoice' : 'Upload Invoice'}
+                </h2>
+                <p className="text-sm text-blue-100 mt-1">Fill in the information below to {invoice ? 'update' : 'upload'} your invoice</p>
+              </div>
+              <button 
+                type="button"
+                className="text-white/80 hover:text-white p-2 hover:bg-white/10 rounded-full transition-colors"
+                onClick={onClose}
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
           </div>
 
           {/* Content */}
-          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-6">
+          <div className="flex-1 overflow-y-auto px-6 py-6 space-y-8">
             {/* File Upload Section */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <label className="block text-sm font-medium text-gray-700">Invoice Files</label>
-                <span className="text-xs text-gray-500">Max size: 5MB per file</span>
-              </div>
-              
-              <div className="bg-white rounded-lg border-2 border-dashed border-gray-300 p-4">
-                <div className="text-center p-4">
-                  <FileText className="mx-auto h-12 w-12 text-gray-400" />
-                  <div className="mt-4 flex flex-col items-center text-sm text-gray-600">
-                    <p>Drag and drop your files here or</p>
-                    <button
-                      type="button"
-                      onClick={() => document.getElementById('invoice-file-upload')?.click()}
-                      className="mt-2 text-blue-600 hover:text-blue-500 font-medium"
-                    >
-                      Browse files
-                    </button>
-                  </div>
-                  <p className="mt-2 text-xs text-gray-500">PDF, JPEG, or PNG</p>
+                <div className="flex items-center gap-2">
+                  <Upload className="h-5 w-5 text-blue-500" />
+                  <span className="text-sm font-medium text-gray-700">Upload Files</span>
                 </div>
+                <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">Max: 5MB/file</span>
+              </div>
 
+              <div 
+                className={`relative border-2 border-dashed rounded-lg p-6 transition-colors
+                  ${dragActive 
+                    ? 'border-blue-500 bg-blue-50' 
+                    : 'border-gray-200 hover:border-gray-300 bg-gray-50/50'
+                  }`}
+                onDragEnter={handleDrag}
+                onDragLeave={handleDrag}
+                onDragOver={handleDrag}
+                onDrop={handleDrop}
+              >
                 <input
                   id="invoice-file-upload"
                   type="file"
@@ -217,84 +240,113 @@ export default function InvoiceSidebar({
                   className="hidden"
                   multiple
                 />
+
+                <div className="text-center">
+                  <FileText className="mx-auto h-12 w-12 text-gray-400" />
+                  <div className="mt-4">
+                    <button
+                      type="button"
+                      onClick={() => document.getElementById('invoice-file-upload')?.click()}
+                      className="text-blue-500 hover:text-blue-600 font-medium text-sm"
+                    >
+                      Click to upload
+                    </button>
+                    <span className="text-gray-500 text-sm"> or drag and drop</span>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-2">PDF, JPEG, or PNG</p>
+                </div>
               </div>
 
-              {/* File Preview Grid */}
+              {/* Compact File Preview */}
               {filePreviews.length > 0 && (
-                <div className="grid grid-cols-2 gap-4">
-                  {filePreviews.map((preview, index) => (
-                    <div key={index} className="relative group">
-                      <div className="relative w-full h-[100px] rounded-lg overflow-hidden bg-gray-100">
-                        {preview.startsWith('data:image/') ? (
-                          <Image
-                            src={preview}
-                            alt={`File preview ${index + 1}`}
-                            fill
-                            className="object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex flex-col items-center justify-center">
-                            <FileText className="w-8 h-8 text-gray-400" />
-                            <span className="mt-1 text-xs text-gray-600">PDF Document</span>
-                          </div>
-                        )}
+                <div className="space-y-2">
+                  {filePreviews.slice(0, 2).map((preview, index) => (
+                    <div key={index} className="relative group bg-blue-50 rounded-lg p-2 pr-10">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded bg-white border border-blue-100 flex items-center justify-center">
+                          {preview.startsWith('data:image/') ? (
+                            <Image
+                              src={preview}
+                              alt={`File preview ${index + 1}`}
+                              width={20}
+                              height={20}
+                              className="object-cover rounded"
+                            />
+                          ) : (
+                            <FileText className="w-4 h-4 text-blue-400" />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-gray-900 truncate">
+                            {selectedFiles[index]?.name || 'Document'}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeFile(index)}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 
+                            hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
+                        >
+                          <Trash className="w-4 h-4" />
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => removeFile(index)}
-                        className="absolute top-2 right-2 p-1 bg-red-100 rounded-full 
-                                 text-red-600 opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        <Trash className="w-4 h-4" />
-                      </button>
                     </div>
                   ))}
+                  {filePreviews.length > 2 && (
+                    <div className="text-sm text-gray-500 pl-10">
+                      +{filePreviews.length - 2} more files
+                    </div>
+                  )}
                 </div>
               )}
             </div>
 
             {/* Invoice Details */}
-            <div className="space-y-4">
-              <CustomSelect
-                label="Vendor"
-                placeholder="Select a vendor"
-                options={(vendors || []).map(v => ({ value: v.id, label: v.name }))}
-                value={editedInvoice.vendorName}
-                onChange={(value) => setEditedInvoice(prev => ({
-                  ...prev,
-                  vendorName: value
-                }))}
-                required
-              />
+            <div className="space-y-5">
+              <div className="space-y-1.5">
+                <CustomSelect
+                  label="Select Vendor"
+                  placeholder="Choose a vendor"
+                  options={(vendors || []).map(v => ({ value: v.id, label: v.name }))}
+                  value={editedInvoice.vendorName}
+                  onChange={(value) => setEditedInvoice(prev => ({
+                    ...prev,
+                    vendorName: value
+                  }))}
+                  required
+                />
+              </div>
 
-              <CustomSelect
-                label="Invoice Month"
-                placeholder="Select month"
-                options={monthOptions}
-                value={editedInvoice.date.substring(0, 7)}
-                onChange={(value) => setEditedInvoice(prev => ({
-                  ...prev,
-                  date: value + '-01'
-                }))}
-                required
-              />
+              <div className="space-y-1.5">
+                <CustomSelect
+                  label="Select Month"
+                  placeholder="Choose invoice month"
+                  options={monthOptions}
+                  value={editedInvoice.date.substring(0, 7)}
+                  onChange={(value) => setEditedInvoice(prev => ({
+                    ...prev,
+                    date: value + '-01'
+                  }))}
+                  required
+                />
+              </div>
 
-              <CustomSelect
-                label="Department"
-                placeholder="Select department"
-                options={departments.map(dept => ({ value: dept, label: dept }))}
-                value={editedInvoice.department}
-                onChange={(value) => setEditedInvoice(prev => ({
-                  ...prev,
-                  department: value
-                }))}
-                required
-              />
+              <div className="space-y-1.5">
+                <CustomSelect
+                  label="Select Department"
+                  placeholder="Choose a department"
+                  options={departments.map(dept => ({ value: dept, label: dept }))}
+                  value={editedInvoice.department}
+                  onChange={(value) => setEditedInvoice(prev => ({
+                    ...prev,
+                    department: value
+                  }))}
+                  required
+                />
+              </div>
 
-              <div className="space-y-1">
-                <label className="block text-sm font-medium text-gray-700">
-                  Notes
-                </label>
+              <div className="space-y-1.5">
+                <label className="block text-sm font-medium text-gray-700">Additional Notes</label>
                 <textarea
                   value={editedInvoice.notes}
                   onChange={(e) => setEditedInvoice(prev => ({
@@ -302,9 +354,9 @@ export default function InvoiceSidebar({
                     notes: e.target.value
                   }))}
                   rows={3}
-                  className="w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm 
-                           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
-                           placeholder-gray-400 text-gray-900"
+                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm
+                    focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400
+                    placeholder-gray-400 text-gray-900 transition-colors"
                   placeholder="Add any additional notes..."
                 />
               </div>
@@ -312,36 +364,49 @@ export default function InvoiceSidebar({
           </div>
 
           {/* Footer */}
-          <div className="px-6 py-4 bg-white border-t border-gray-200 flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 
-                       rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 
-                       focus:ring-offset-2 focus:ring-blue-500"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSaving || selectedFiles.length === 0}
-              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent 
-                       rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 
-                       focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 
-                       disabled:cursor-not-allowed flex items-center gap-2"
-            >
-              {isSaving ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <Save className="w-4 h-4" />
-                  Save Invoice
-                </>
-              )}
-            </button>
+          <div className="border-t border-gray-200 px-6 py-4">
+            <div className="flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-800
+                  bg-white border border-gray-300 rounded-lg hover:bg-gray-50
+                  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500
+                  transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSaving}
+                className="group h-10 px-5 bg-blue-600 text-white rounded-md flex items-center gap-2 
+                  hover:bg-blue-700 active:bg-blue-800
+                  transition-all duration-300 sm:w-auto w-full justify-center
+                  transform hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-500/20
+                  active:scale-[0.98] active:shadow-md
+                  relative overflow-hidden
+                  before:absolute before:inset-0 before:bg-blue-400/20 
+                  before:translate-x-[-100%] hover:before:translate-x-[100%]
+                  before:transition-transform before:duration-700
+                  before:pointer-events-none
+                  disabled:opacity-50 disabled:cursor-not-allowed
+                  disabled:hover:scale-100 disabled:hover:shadow-none"
+              >
+                <span className="relative flex items-center gap-2">
+                  {isSaving ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Saving...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-4 h-4" />
+                      <span>Save Changes</span>
+                    </>
+                  )}
+                </span>
+              </button>
+            </div>
           </div>
         </form>
       </div>

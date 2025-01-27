@@ -1,9 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { Search, Plus, Users, Mail, Save } from 'lucide-react'
-import FormSidebar from '@/components/admin/shared/FormSidebar'
+import { Users, Mail, MoreVertical } from 'lucide-react'
+import { toast } from 'react-hot-toast'
 import SearchHeader from '@/components/common/SearchHeader'
+import BaseSidebar from '@/components/admin/shared/BaseSidebar'
+import UserForm from '@/components/admin/users/UserForm'
 
 interface User {
   id: string
@@ -21,13 +23,6 @@ interface Role {
 }
 
 export default function SystemUsersPage() {
-  const [searchQuery, setSearchQuery] = useState('')
-  // Sample roles data - in production, this would be fetched from the roles API
-  const [roles] = useState<Role[]>([
-    { id: '1', name: 'Admin' },
-    { id: '2', name: 'Manager' }
-  ])
-
   const [users, setUsers] = useState<User[]>([
     {
       id: '1',
@@ -49,41 +44,34 @@ export default function SystemUsersPage() {
     }
   ])
 
-  const [isCreateSidebarOpen, setIsCreateSidebarOpen] = useState(false)
-  const [newUser, setNewUser] = useState({
-    name: '',
-    email: '',
-    role: '',
-    department: '',
-    status: 'active' as 'active' | 'inactive'
-  })
+  const [isOpen, setIsOpen] = useState(false)
+  const [selectedUser, setSelectedUser] = useState<User | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
+  // Sample roles data - in production, this would be fetched from the roles API
+  const [roles] = useState<Role[]>([
+    { id: '1', name: 'Admin' },
+    { id: '2', name: 'Manager' }
+  ])
 
-  const handleCreateUser = () => {
-    if (!newUser.name || !newUser.email || !newUser.role || !newUser.department) return
-
-    const user: User = {
-      id: (users.length + 1).toString(),
-      ...newUser,
-      lastActive: new Date().toISOString().split('T')[0]
+  const handleSubmit = async (data: any) => {
+    try {
+      // Add your API call here
+      console.log('Submitting:', data)
+      toast.success(selectedUser ? 'User updated successfully' : 'User created successfully')
+      setIsOpen(false)
+      setSelectedUser(null)
+    } catch (error) {
+      console.error('Error:', error)
+      toast.error('Failed to save user')
     }
-
-    setUsers([...users, user])
-    setNewUser({
-      name: '',
-      email: '',
-      role: '',
-      department: '',
-      status: 'active' as 'active' | 'inactive'
-    })
-    setIsCreateSidebarOpen(false)
   }
 
   return (
-    <div className="p-8">
-      <div className="flex justify-between items-center mb-8">
+    <div className="p-6">
+      <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">System Users</h1>
-          <p className="text-gray-500 mt-2">Manage system users and their roles</p>
+          <p className="text-gray-500">Manage system users and their roles</p>
         </div>
       </div>
 
@@ -93,157 +81,93 @@ export default function SystemUsersPage() {
         onFilter={() => {}}
         addButton={{
           label: "Add User",
-          onClick: () => setIsCreateSidebarOpen(true)
+          onClick: () => setIsOpen(true)
         }}
       />
 
-      <div className="bg-white rounded-lg border border-gray-200 mt-6">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-gray-200 bg-gray-50">
-                <th className="text-left px-6 py-4 font-medium text-gray-500">Name</th>
-                <th className="text-left px-6 py-4 font-medium text-gray-500">Email</th>
-                <th className="text-left px-6 py-4 font-medium text-gray-500">Role</th>
-                <th className="text-left px-6 py-4 font-medium text-gray-500">Department</th>
-                <th className="text-left px-6 py-4 font-medium text-gray-500">Last Active</th>
-                <th className="text-left px-6 py-4 font-medium text-gray-500">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((user) => (
-                <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50">
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center">
-                        <Users size={16} className="text-blue-500" />
-                      </div>
-                      <span className="font-medium text-gray-900">{user.name}</span>
+      <div className="bg-white rounded-lg shadow-sm overflow-hidden">
+        <table className="w-full">
+          <thead className="bg-gray-50 border-b border-gray-200">
+            <tr>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Active</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {users.map((user) => (
+              <tr key={user.id} className="hover:bg-gray-50 transition-colors">
+                <td className="px-6 py-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center">
+                      <Users size={16} className="text-blue-500" />
                     </div>
-                  </td>
-                  <td className="px-6 py-4 text-gray-600">{user.email}</td>
-                  <td className="px-6 py-4">
-                    <span className="font-medium text-gray-900">{user.role}</span>
-                  </td>
-                  <td className="px-6 py-4 text-gray-600">{user.department}</td>
-                  <td className="px-6 py-4 text-gray-600">{user.lastActive}</td>
-                  <td className="px-6 py-4">
-                    <span className={`
-                      inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-                      ${user.status === 'active' 
-                        ? 'bg-green-100 text-green-800' 
-                        : 'bg-gray-100 text-gray-800'
-                      }
-                    `}>
-                      {user.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                    <span className="font-medium text-gray-900">{user.name}</span>
+                  </div>
+                </td>
+                <td className="px-6 py-4 text-gray-600">{user.email}</td>
+                <td className="px-6 py-4">
+                  <span className="font-medium text-gray-900">{user.role}</span>
+                </td>
+                <td className="px-6 py-4 text-gray-600">{user.department}</td>
+                <td className="px-6 py-4 text-gray-600">{user.lastActive}</td>
+                <td className="px-6 py-4">
+                  <span className={`
+                    inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                    ${user.status === 'active' 
+                      ? 'bg-green-100 text-green-800' 
+                      : 'bg-gray-100 text-gray-800'
+                    }
+                  `}>
+                    {user.status}
+                  </span>
+                </td>
+                <td className="px-6 py-4 text-right">
+                  <button 
+                    onClick={() => {
+                      setSelectedUser(user)
+                      setIsOpen(true)
+                    }}
+                    className="text-gray-400 hover:text-gray-500"
+                  >
+                    <MoreVertical size={20} />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
-      {/* Create User Sidebar */}
-      <FormSidebar
-        isOpen={isCreateSidebarOpen}
-        onClose={() => setIsCreateSidebarOpen(false)}
-        title="Add New User"
+      <BaseSidebar
+        isOpen={isOpen}
+        onClose={() => {
+          setIsOpen(false)
+          setSelectedUser(null)
+        }}
+        title={selectedUser ? 'Edit User' : 'Add User'}
+        subtitle={selectedUser 
+          ? 'Update the user information below' 
+          : 'Fill in the information below to create a new user'
+        }
+        onSubmit={handleSubmit}
+        submitLabel={selectedUser ? 'Save Changes' : 'Create User'}
       >
-        <div className="space-y-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Full Name
-            </label>
-            <input
-              type="text"
-              value={newUser.name}
-              onChange={(e) => setNewUser({ ...newUser, name: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Enter user's full name"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Email Address
-            </label>
-            <input
-              type="email"
-              value={newUser.email}
-              onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Enter email address"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Role
-            </label>
-            <select
-              value={newUser.role}
-              onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Select a role</option>
-              {roles.map(role => (
-                <option key={role.id} value={role.name}>{role.name}</option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Department
-            </label>
-            <select
-              value={newUser.department}
-              onChange={(e) => setNewUser({ ...newUser, department: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Select a department</option>
-              <option value="IT">IT</option>
-              <option value="Finance">Finance</option>
-              <option value="Operations">Operations</option>
-              <option value="Marketing">Marketing</option>
-              <option value="Sales">Sales</option>
-              <option value="HR">HR</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Status
-            </label>
-            <select
-              value={newUser.status}
-              onChange={(e) => setNewUser({ ...newUser, status: e.target.value as 'active' | 'inactive' })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-            </select>
-          </div>
-
-          <div className="flex justify-end gap-3 mt-8">
-            <button
-              onClick={() => setIsCreateSidebarOpen(false)}
-              className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-800"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={handleCreateUser}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700"
-            >
-              <Save size={18} />
-              Add User
-            </button>
-          </div>
-        </div>
-      </FormSidebar>
+        <UserForm
+          initialData={selectedUser ? {
+            name: selectedUser.name,
+            email: selectedUser.email,
+            role: selectedUser.role,
+            department: selectedUser.department,
+            status: selectedUser.status
+          } : undefined}
+          onSubmit={handleSubmit}
+        />
+      </BaseSidebar>
     </div>
   )
 } 
