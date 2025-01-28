@@ -1,10 +1,24 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { Settings, LogOut, ChevronDown, Bell, User, Shield, HelpCircle } from 'lucide-react'
+import { Settings, LogOut, ChevronDown, Bell, User, Shield, HelpCircle, Globe } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useNotifications } from '@/contexts/NotificationsContext'
+
+interface LanguageOption {
+  code: string
+  name: string
+  flag: string
+}
+
+const languages: LanguageOption[] = [
+  { code: 'en', name: 'English', flag: '🇺🇸' },
+  { code: 'ru', name: 'Russian', flag: '🇷🇺' },
+  { code: 'ar', name: 'Arabic', flag: '🇸🇦' },
+  { code: 'es', name: 'Spanish', flag: '🇪🇸' },
+  { code: 'fr', name: 'French', flag: '🇫🇷' },
+]
 
 interface DashboardHeaderProps {
   title: string
@@ -14,8 +28,11 @@ interface DashboardHeaderProps {
 export default function DashboardHeader({ title, subtitle }: DashboardHeaderProps) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
+  const [isLanguageOpen, setIsLanguageOpen] = useState(false)
+  const [selectedLanguage, setSelectedLanguage] = useState(languages[0])
   const dropdownRef = useRef<HTMLDivElement>(null)
   const notificationsRef = useRef<HTMLDivElement>(null)
+  const languageRef = useRef<HTMLDivElement>(null)
   
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications()
 
@@ -25,10 +42,13 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
         dropdownRef.current && 
         !dropdownRef.current.contains(event.target as Node) &&
         notificationsRef.current && 
-        !notificationsRef.current.contains(event.target as Node)
+        !notificationsRef.current.contains(event.target as Node) &&
+        languageRef.current &&
+        !languageRef.current.contains(event.target as Node)
       ) {
         setIsDropdownOpen(false)
         setIsNotificationsOpen(false)
+        setIsLanguageOpen(false)
       }
     }
 
@@ -48,6 +68,48 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
 
       {/* Right side - Notifications & Profile */}
       <div className="relative flex items-center gap-4">
+        {/* Language Selector */}
+        <div className="relative" ref={languageRef}>
+          <button
+            onClick={() => {
+              setIsLanguageOpen(!isLanguageOpen)
+              setIsNotificationsOpen(false)
+              setIsDropdownOpen(false)
+            }}
+            className="p-3 text-emerald-500 hover:text-emerald-600 bg-emerald-50 hover:bg-emerald-100 rounded-full transition-all duration-200 
+              transform hover:scale-105 active:scale-95"
+            aria-label="Select Language"
+          >
+            <Globe size={20} className="transform transition-transform duration-200 hover:rotate-[12deg]" />
+          </button>
+
+          {/* Language Dropdown */}
+          {isLanguageOpen && (
+            <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-100 z-50 overflow-hidden
+              animate-in slide-in-from-top-2 duration-200">
+              <div className="p-2">
+                {languages.map((lang) => (
+                  <button
+                    key={lang.code}
+                    onClick={() => {
+                      setSelectedLanguage(lang)
+                      setIsLanguageOpen(false)
+                    }}
+                    className={`w-full flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-colors ${
+                      selectedLanguage.code === lang.code
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'text-gray-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    <span>{lang.flag}</span>
+                    <span>{lang.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* Notifications */}
         <div className="relative" ref={notificationsRef}>
           <button 

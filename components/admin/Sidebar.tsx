@@ -14,7 +14,8 @@ import {
   Users,
   ShieldCheck,
   LogOut,
-  File
+  File,
+  Settings
 } from 'lucide-react'
 import { useSidebar } from '@/contexts/SidebarContext'
 
@@ -102,6 +103,14 @@ export default function Sidebar() {
           name: 'Roles & Permissions',
           path: '/admin/roles',
           icon: ShieldCheck,
+          iconColor: 'text-teal-600',
+          bgColor: 'bg-teal-50',
+          activeBg: 'bg-teal-600'
+        },
+        {
+          name: 'Settings',
+          path: '/admin/settings',
+          icon: Settings,
           iconColor: 'text-teal-600',
           bgColor: 'bg-teal-50',
           activeBg: 'bg-teal-600'

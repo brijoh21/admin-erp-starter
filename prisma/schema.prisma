@@ -9,6 +9,22 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
+}
+
+model Settings {
+  id              String   @id @default("1")
+  companyName     String?
+  companyEmail    String?
+  companyPhone    String?
+  companyAddress  String?
+  taxNumber       String?
+  logo            String?
+  language        String   @default("en")
+  timezone        String   @default("UTC")
+  dateFormat      String   @default("MM/DD/YYYY")
+  currency        String   @default("USD")
+  notifications   Json?    @default("{}")
+  updatedAt       DateTime @updatedAt
 }
