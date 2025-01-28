@@ -1,9 +1,34 @@
 'use client'
 
-import { useState } from 'react'
-import { Settings, LogOut, ChevronDown } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import { Settings, LogOut, ChevronDown, Bell, User, Shield, HelpCircle } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
+
+// Mock notifications data
+const notifications = [
+  {
+    id: 1,
+    title: 'New Invoice Uploaded',
+    message: 'INV-2024-001 has been uploaded by John Doe',
+    time: '5 minutes ago',
+    isRead: false
+  },
+  {
+    id: 2,
+    title: 'Invoice Approved',
+    message: 'INV-2024-002 has been approved by Sarah Smith',
+    time: '1 hour ago',
+    isRead: false
+  },
+  {
+    id: 3,
+    title: 'System Update',
+    message: 'The system will undergo maintenance tonight',
+    time: '2 hours ago',
+    isRead: true
+  }
+]
 
 interface DashboardHeaderProps {
   title: string
@@ -12,79 +37,192 @@ interface DashboardHeaderProps {
 
 export default function DashboardHeader({ title, subtitle }: DashboardHeaderProps) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
+  const unreadCount = notifications.filter(n => !n.isRead).length
+  const dropdownRef = useRef<HTMLDivElement>(null)
+  const notificationsRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        dropdownRef.current && 
+        !dropdownRef.current.contains(event.target as Node) &&
+        notificationsRef.current && 
+        !notificationsRef.current.contains(event.target as Node)
+      ) {
+        setIsDropdownOpen(false)
+        setIsNotificationsOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
 
   return (
     <div className="flex justify-between items-center py-6 px-8 bg-white border-b border-gray-100">
       {/* Left side - Title */}
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold text-gray-900">{title}</h1>
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
         {subtitle && (
-          <p className="text-sm text-gray-500">{subtitle}</p>
+          <p className="text-sm text-gray-500 mt-0.5">{subtitle}</p>
         )}
       </div>
 
-      {/* Right side - User Profile & Settings */}
-      <div className="relative flex items-center gap-2">
-        {/* Settings Icon */}
-        <button 
-          className="p-2 text-gray-500 hover:text-gray-900 hover:bg-gray-50 rounded-full transition-colors"
-          aria-label="Settings"
-        >
-          <Settings size={20} />
-        </button>
+      {/* Right side - Notifications & Profile */}
+      <div className="relative flex items-center gap-4">
+        {/* Notifications */}
+        <div className="relative" ref={notificationsRef}>
+          <button 
+            onClick={() => {
+              setIsNotificationsOpen(!isNotificationsOpen)
+              setIsDropdownOpen(false)
+            }}
+            className="p-3 text-blue-500 hover:text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-full transition-all duration-200 
+              transform hover:scale-105 active:scale-95"
+            aria-label="Notifications"
+          >
+            <Bell size={20} className="transform transition-transform duration-200 hover:rotate-[12deg]" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-blue-500 to-blue-600 text-white text-xs font-medium 
+                rounded-full flex items-center justify-center shadow-sm">
+                {unreadCount}
+              </span>
+            )}
+          </button>
+
+          {/* Notifications Dropdown */}
+          {isNotificationsOpen && (
+            <div className="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-xl border border-gray-100 z-50 overflow-hidden
+              animate-in slide-in-from-top-2 duration-200">
+              <div className="p-4 border-b border-gray-100 bg-gradient-to-r from-blue-50 to-blue-100/50">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold text-gray-900">Notifications</h3>
+                  {unreadCount > 0 && (
+                    <button className="text-xs text-blue-600 font-medium hover:text-blue-700 transition-colors
+                      hover:underline underline-offset-2">
+                      Mark all as read
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="max-h-[380px] overflow-y-auto">
+                {notifications.map((notification) => (
+                  <div 
+                    key={notification.id}
+                    className={`p-4 border-b border-gray-100 last:border-0 hover:bg-blue-50 cursor-pointer
+                      transition-colors duration-200
+                      ${notification.isRead ? 'bg-white' : 'bg-blue-50/30'}`}
+                  >
+                    <h4 className="text-sm font-medium text-gray-900 flex items-center gap-2">
+                      {!notification.isRead && (
+                        <span className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"/>
+                      )}
+                      {notification.title}
+                    </h4>
+                    <p className="text-sm text-gray-600 mt-1">{notification.message}</p>
+                    <span className="text-xs text-gray-400 mt-2 block">{notification.time}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="p-3 border-t border-gray-100 bg-gradient-to-r from-gray-50 to-gray-100/50">
+                <Link 
+                  href="/admin/notifications"
+                  className="flex items-center justify-center gap-2 text-sm text-gray-600 hover:text-gray-900 
+                    transition-colors group"
+                >
+                  View all notifications
+                  <ChevronDown size={16} className="group-hover:translate-x-0.5 transition-transform duration-200" />
+                </Link>
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* Profile Section */}
-        <button
-          onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-          className="flex items-center gap-3 pl-3 pr-2 py-1.5 hover:bg-gray-50 rounded-full transition-colors"
-        >
-          <div className="flex items-center gap-3">
-            <div className="relative w-8 h-8 rounded-full overflow-hidden ring-2 ring-white">
-              <Image
-                src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
-                alt="User profile"
-                fill
-                className="object-cover"
-              />
+        <div className="relative" ref={dropdownRef}>
+          <button
+            onClick={() => {
+              setIsDropdownOpen(!isDropdownOpen)
+              setIsNotificationsOpen(false)
+            }}
+            className="flex items-center gap-3 pl-3 pr-2 py-1.5 hover:bg-gray-50 rounded-full transition-all duration-200
+              bg-gray-50/80 hover:bg-gray-100/80"
+          >
+            <div className="flex items-center gap-3">
+              <div className="relative w-10 h-10 rounded-full bg-white p-0.5 shadow-sm">
+                <div className="relative w-full h-full rounded-full overflow-hidden ring-2 ring-white">
+                  <Image
+                    src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
+                    alt="User profile"
+                    fill
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+              <div className="hidden sm:block text-left">
+                <p className="text-sm font-medium text-gray-700">John Smith</p>
+                <p className="text-xs text-gray-500">Administrator</p>
+              </div>
             </div>
-            <div className="hidden sm:block text-left">
-              <p className="text-sm font-medium text-gray-700">John Smith</p>
-              <p className="text-xs text-gray-500">Administrator</p>
-            </div>
-          </div>
-          <ChevronDown 
-            size={16} 
-            className={`text-gray-500 transition-transform duration-200 ${
-              isDropdownOpen ? 'rotate-180' : ''
-            }`}
-          />
-        </button>
+            <ChevronDown 
+              size={16} 
+              className={`text-gray-500 transition-transform duration-300 ${
+                isDropdownOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
 
-        {/* Dropdown Menu */}
-        {isDropdownOpen && (
-          <div className="absolute right-0 top-full mt-2 w-48 py-1 bg-white rounded-lg shadow-lg border border-gray-100 z-50">
-            <div className="px-4 py-2 border-b border-gray-100">
-              <p className="text-sm font-medium text-gray-900">John Smith</p>
-              <p className="text-xs text-gray-500">john.smith@example.com</p>
+          {/* Profile Dropdown */}
+          {isDropdownOpen && (
+            <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-lg shadow-xl border border-gray-100 z-50 overflow-hidden
+              animate-in slide-in-from-top-2 duration-200">
+              <div className="p-4 border-b border-gray-100">
+                <p className="text-sm font-medium text-gray-900">John Smith</p>
+                <p className="text-xs text-gray-500">john.smith@example.com</p>
+              </div>
+              <div className="p-2">
+                <Link 
+                  href="/admin/profile" 
+                  className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition-colors"
+                >
+                  <User size={16} className="text-gray-400" />
+                  <span>My Profile</span>
+                </Link>
+                <Link 
+                  href="/admin/settings" 
+                  className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition-colors"
+                >
+                  <Settings size={16} className="text-gray-400" />
+                  <span>Settings</span>
+                </Link>
+                <Link 
+                  href="/admin/roles" 
+                  className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition-colors"
+                >
+                  <Shield size={16} className="text-gray-400" />
+                  <span>Roles & Permissions</span>
+                </Link>
+                <Link 
+                  href="/admin/help" 
+                  className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition-colors"
+                >
+                  <HelpCircle size={16} className="text-gray-400" />
+                  <span>Help & Support</span>
+                </Link>
+              </div>
+              <div className="p-2 border-t border-gray-100">
+                <button 
+                  onClick={() => console.log('Logout clicked')}
+                  className="flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-md transition-colors w-full"
+                >
+                  <LogOut size={16} />
+                  <span>Logout</span>
+                </button>
+              </div>
             </div>
-            <div className="py-1">
-              <Link 
-                href="/admin/settings" 
-                className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-              >
-                <Settings size={16} />
-                Settings
-              </Link>
-              <button 
-                onClick={() => console.log('Logout clicked')}
-                className="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 w-full text-left"
-              >
-                <LogOut size={16} />
-                Logout
-              </button>
-            </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   )
