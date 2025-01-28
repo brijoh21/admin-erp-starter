@@ -19,7 +19,7 @@ export default function SearchHeader({
   addButton
 }: SearchHeaderProps) {
   return (
-    <div className="bg-gray-100/90 rounded-md p-4 mb-6">
+    <div className="bg-gray-100/80 rounded-md p-4 mb-6">
       <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
           <div className="relative flex-1 sm:flex-initial w-full sm:w-auto group">
