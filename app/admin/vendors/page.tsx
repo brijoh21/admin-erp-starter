@@ -7,6 +7,7 @@ import SearchHeader from '@/components/common/SearchHeader'
 import BaseSidebar from '@/components/admin/shared/BaseSidebar'
 import VendorForm from '@/components/admin/vendors/VendorForm'
 import Table from '@/components/common/Table'
+import DashboardHeader from '@/components/common/DashboardHeader'
 
 interface Vendor {
   id: string
@@ -136,53 +137,53 @@ export default function VendorsPage() {
   ]
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Vendors</h1>
-          <p className="text-gray-500">Manage vendor information and invoices</p>
-        </div>
-      </div>
-
-      <SearchHeader
-        searchPlaceholder="Search vendors..."
-        onSearch={setSearchQuery}
-        onFilter={() => {}}
-        addButton={{
-          label: "Add Vendor",
-          onClick: () => setIsOpen(true)
-        }}
+    <div className="min-h-screen bg-gray-50">
+      <DashboardHeader 
+        title="Vendors" 
+        subtitle="Manage vendor information and invoices"
       />
-
-      <Table
-        columns={columns}
-        data={vendors}
-      />
-
-      <BaseSidebar
-        isOpen={isOpen}
-        onClose={() => {
-          setIsOpen(false)
-          setSelectedVendor(null)
-        }}
-        title={selectedVendor ? 'Edit Vendor' : 'Add Vendor'}
-        subtitle={selectedVendor 
-          ? 'Update the vendor information below' 
-          : 'Fill in the information below to create a new vendor'
-        }
-        onSubmit={handleSubmit}
-        submitLabel={selectedVendor ? 'Save Changes' : 'Create Vendor'}
-      >
-        <VendorForm
-          initialData={selectedVendor ? {
-            name: selectedVendor.name,
-            email: selectedVendor.email,
-            phone: selectedVendor.phone,
-            status: selectedVendor.status
-          } : undefined}
-          onSubmit={handleSubmit}
+      
+      <div className="p-8">
+        <SearchHeader
+          searchPlaceholder="Search vendors..."
+          onSearch={setSearchQuery}
+          onFilter={() => {}}
+          addButton={{
+            label: "Add Vendor",
+            onClick: () => setIsOpen(true)
+          }}
         />
-      </BaseSidebar>
+
+        <Table
+          columns={columns}
+          data={vendors}
+        />
+
+        <BaseSidebar
+          isOpen={isOpen}
+          onClose={() => {
+            setIsOpen(false)
+            setSelectedVendor(null)
+          }}
+          title={selectedVendor ? 'Edit Vendor' : 'Add Vendor'}
+          subtitle={selectedVendor 
+            ? 'Update the vendor information below' 
+            : 'Fill in the information below to create a new vendor'
+          }
+          onSubmit={handleSubmit}
+          submitLabel={selectedVendor ? 'Save Changes' : 'Create Vendor'}
+        >
+          <VendorForm
+            initialData={selectedVendor ? {
+              name: selectedVendor.name,
+              email: selectedVendor.email,
+              phone: selectedVendor.phone,
+              status: selectedVendor.status
+            } : undefined}
+            onSubmit={handleSubmit}
+          />
+        </BaseSidebar>
+      </div>
     </div>
   )
 } 

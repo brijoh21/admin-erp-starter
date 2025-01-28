@@ -4,31 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Settings, LogOut, ChevronDown, Bell, User, Shield, HelpCircle } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
-
-// Mock notifications data
-const notifications = [
-  {
-    id: 1,
-    title: 'New Invoice Uploaded',
-    message: 'INV-2024-001 has been uploaded by John Doe',
-    time: '5 minutes ago',
-    isRead: false
-  },
-  {
-    id: 2,
-    title: 'Invoice Approved',
-    message: 'INV-2024-002 has been approved by Sarah Smith',
-    time: '1 hour ago',
-    isRead: false
-  },
-  {
-    id: 3,
-    title: 'System Update',
-    message: 'The system will undergo maintenance tonight',
-    time: '2 hours ago',
-    isRead: true
-  }
-]
+import { useNotifications } from '@/contexts/NotificationsContext'
 
 interface DashboardHeaderProps {
   title: string
@@ -38,9 +14,10 @@ interface DashboardHeaderProps {
 export default function DashboardHeader({ title, subtitle }: DashboardHeaderProps) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
-  const unreadCount = notifications.filter(n => !n.isRead).length
   const dropdownRef = useRef<HTMLDivElement>(null)
   const notificationsRef = useRef<HTMLDivElement>(null)
+  
+  const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications()
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -99,8 +76,11 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-semibold text-gray-900">Notifications</h3>
                   {unreadCount > 0 && (
-                    <button className="text-xs text-blue-600 font-medium hover:text-blue-700 transition-colors
-                      hover:underline underline-offset-2">
+                    <button 
+                      onClick={markAllAsRead}
+                      className="text-xs text-blue-600 font-medium hover:text-blue-700 transition-colors
+                        hover:underline underline-offset-2"
+                    >
                       Mark all as read
                     </button>
                   )}
@@ -110,6 +90,7 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
                 {notifications.map((notification) => (
                   <div 
                     key={notification.id}
+                    onClick={() => markAsRead(notification.id)}
                     className={`p-4 border-b border-gray-100 last:border-0 hover:bg-blue-50 cursor-pointer
                       transition-colors duration-200
                       ${notification.isRead ? 'bg-white' : 'bg-blue-50/30'}`}

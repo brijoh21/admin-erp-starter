@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Titillium_Web } from 'next/font/google'
 import Providers from '@/components/Providers'
+import { NotificationsProvider } from '@/contexts/NotificationsContext'
+import { Toaster } from 'react-hot-toast'
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,8 +28,8 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  title: "Next.js Application",
-  description: "A modern Next.js application with Tailwind CSS",
+  title: "CI Accounting",
+  description: "Corporate Invoice Management System",
   keywords: ['Next.js', 'React', 'JavaScript', 'Web Development'],
   robots: 'index, follow',
 };
@@ -42,9 +44,12 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${titilliumWeb.className} antialiased bg-gray-50`}
       >
-        <Providers>
-          {children}
-        </Providers>
+        <NotificationsProvider>
+          <Providers>
+            {children}
+          </Providers>
+          <Toaster position="top-right" />
+        </NotificationsProvider>
       </body>
     </html>
   );

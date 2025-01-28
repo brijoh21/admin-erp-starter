@@ -5,6 +5,7 @@ import { Receipt, TrendingUp, Users, Clock, CreditCard, Eye, MoreVertical, Downl
 import { PieChart, Pie, Cell, Legend, ResponsiveContainer, Tooltip } from 'recharts'
 import DashboardHeader from '@/components/common/DashboardHeader'
 import StatsCard from '@/components/admin/dashboard/StatsCard'
+import Table from '@/components/common/Table'
 import Link from 'next/link'
 
 const recentInvoices = [
@@ -75,6 +76,75 @@ export default function DashboardPage() {
     }
     return null
   }
+
+  const columns = [
+    {
+      header: 'Invoice',
+      accessor: 'id' as const,
+      cell: (invoice: any) => (
+        <div className="flex items-center">
+          <Receipt className="w-5 h-5 text-gray-400 mr-2" />
+          <div>
+            <p className="text-sm font-medium text-gray-900">{invoice.id}</p>
+            <p className="text-xs text-gray-500">{invoice.department}</p>
+          </div>
+        </div>
+      )
+    },
+    {
+      header: 'Vendor',
+      accessor: 'vendor' as const,
+      cell: (invoice: any) => (
+        <span className="text-sm text-gray-900">{invoice.vendor}</span>
+      )
+    },
+    {
+      header: 'Date',
+      accessor: 'date' as const,
+      cell: (invoice: any) => (
+        <span className="text-sm text-gray-900">{invoice.date}</span>
+      )
+    },
+    {
+      header: 'Uploaded by',
+      accessor: 'uploadedBy' as const,
+      cell: (invoice: any) => (
+        <span className="text-sm text-gray-900">{invoice.uploadedBy}</span>
+      )
+    },
+    {
+      header: 'Status',
+      accessor: 'status' as const,
+      cell: (invoice: any) => (
+        <span className={`inline-flex items-center gap-1.5 min-w-[100px] justify-center px-2.5 py-1 rounded-md text-sm font-medium
+          ${invoice.status === 'Approved' ? 'bg-green-50 text-green-600' : 
+            invoice.status === 'Rejected' ? 'bg-red-50 text-red-600' : 
+            'bg-orange-50 text-orange-600'}`}>
+          {invoice.status === 'Approved' && <Check className="w-3.5 h-3.5" />}
+          {invoice.status === 'Rejected' && <X className="w-3.5 h-3.5" />}
+          {invoice.status === 'Pending' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+          {invoice.status}
+        </span>
+      )
+    },
+    {
+      header: 'Actions',
+      accessor: 'actions' as const,
+      cell: (invoice: any) => (
+        <div className="flex items-center justify-end gap-2">
+          <button className="p-1 hover:bg-gray-100 rounded-lg">
+            <Eye className="w-4 h-4 text-gray-500" />
+          </button>
+          <button className="p-1 hover:bg-gray-100 rounded-lg">
+            <Download className="w-4 h-4 text-gray-500" />
+          </button>
+          <button className="p-1 hover:bg-gray-100 rounded-lg">
+            <MoreVertical className="w-4 h-4 text-gray-500" />
+          </button>
+        </div>
+      )
+    }
+  ]
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -147,66 +217,11 @@ export default function DashboardPage() {
                 <ArrowRight className="w-4 h-4 text-white relative z-10 transition-transform duration-300 group-hover:translate-x-0.5" />
               </Link>
             </div>
-            
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="bg-gray-50 border-y border-gray-200">
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Invoice</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Vendor</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Date</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Uploaded by</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Status</th>
-                    <th className="text-right py-3 px-4 text-sm font-semibold text-gray-900">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recentInvoices.map((invoice, index) => (
-                    <tr key={invoice.id} className="border-b border-gray-100 last:border-0">
-                      <td className="py-3 px-4">
-                        <div>
-                          <p className="text-sm font-medium text-gray-900">{invoice.id}</p>
-                          <p className="text-xs text-gray-500">{invoice.department}</p>
-                        </div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <p className="text-sm text-gray-900">{invoice.vendor}</p>
-                      </td>
-                      <td className="py-3 px-4">
-                        <p className="text-sm text-gray-900">{invoice.date}</p>
-                      </td>
-                      <td className="py-3 px-4">
-                        <p className="text-sm text-gray-900">{invoice.uploadedBy}</p>
-                      </td>
-                      <td className="py-3 px-4">
-                        <span className={`inline-flex items-center gap-1.5 min-w-[100px] justify-center px-2.5 py-1 rounded-md text-sm font-medium
-                          ${invoice.status === 'Approved' ? 'bg-green-50 text-green-600' : 
-                            invoice.status === 'Rejected' ? 'bg-red-50 text-red-600' : 
-                            'bg-orange-50 text-orange-600'}`}>
-                          {invoice.status === 'Approved' && <Check className="w-3.5 h-3.5" />}
-                          {invoice.status === 'Rejected' && <X className="w-3.5 h-3.5" />}
-                          {invoice.status === 'Pending' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                          {invoice.status}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4">
-                        <div className="flex items-center justify-end gap-2">
-                          <button className="p-1 hover:bg-gray-100 rounded-lg">
-                            <Eye className="w-4 h-4 text-gray-500" />
-                          </button>
-                          <button className="p-1 hover:bg-gray-100 rounded-lg">
-                            <Download className="w-4 h-4 text-gray-500" />
-                          </button>
-                          <button className="p-1 hover:bg-gray-100 rounded-lg">
-                            <MoreVertical className="w-4 h-4 text-gray-500" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+
+            <Table
+              columns={columns}
+              data={recentInvoices}
+            />
           </div>
 
           {/* Departments Chart */}

@@ -7,6 +7,7 @@ import SearchHeader from '@/components/common/SearchHeader'
 import BaseSidebar from '@/components/admin/shared/BaseSidebar'
 import FolderForm from '@/components/admin/folders/FolderForm'
 import Table from '@/components/common/Table'
+import DashboardHeader from '@/components/common/DashboardHeader'
 
 interface Folder {
   id: string
@@ -132,53 +133,53 @@ export default function FoldersPage() {
   ]
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Folders</h1>
-          <p className="text-gray-500">Manage your organization's folders</p>
-        </div>
-      </div>
-
-      <SearchHeader
-        searchPlaceholder="Search folders..."
-        onSearch={setSearchQuery}
-        onFilter={() => {}}
-        addButton={{
-          label: "Add Folder",
-          onClick: () => setIsOpen(true)
-        }}
+    <div className="min-h-screen bg-gray-50">
+      <DashboardHeader 
+        title="Folders" 
+        subtitle="Manage your organization's folders"
       />
-
-      <Table
-        columns={columns}
-        data={folders}
-      />
-
-      <BaseSidebar
-        isOpen={isOpen}
-        onClose={() => {
-          setIsOpen(false)
-          setSelectedFolder(null)
-        }}
-        title={selectedFolder ? 'Edit Folder' : 'Create Folder'}
-        subtitle={selectedFolder 
-          ? 'Update the folder information below' 
-          : 'Fill in the information below to create a new folder'
-        }
-        onSubmit={handleSubmit}
-        submitLabel={selectedFolder ? 'Save Changes' : 'Create Folder'}
-      >
-        <FolderForm
-          initialData={selectedFolder ? {
-            name: selectedFolder.name,
-            description: selectedFolder.description,
-            department: selectedFolder.department,
-            status: selectedFolder.status
-          } : undefined}
-          onSubmit={handleSubmit}
+      
+      <div className="p-8">
+        <SearchHeader
+          searchPlaceholder="Search folders..."
+          onSearch={setSearchQuery}
+          onFilter={() => {}}
+          addButton={{
+            label: "Add Folder",
+            onClick: () => setIsOpen(true)
+          }}
         />
-      </BaseSidebar>
+
+        <Table
+          columns={columns}
+          data={folders}
+        />
+
+        <BaseSidebar
+          isOpen={isOpen}
+          onClose={() => {
+            setIsOpen(false)
+            setSelectedFolder(null)
+          }}
+          title={selectedFolder ? 'Edit Folder' : 'Create Folder'}
+          subtitle={selectedFolder 
+            ? 'Update the folder information below' 
+            : 'Fill in the information below to create a new folder'
+          }
+          onSubmit={handleSubmit}
+          submitLabel={selectedFolder ? 'Save Changes' : 'Create Folder'}
+        >
+          <FolderForm
+            initialData={selectedFolder ? {
+              name: selectedFolder.name,
+              description: selectedFolder.description,
+              department: selectedFolder.department,
+              status: selectedFolder.status
+            } : undefined}
+            onSubmit={handleSubmit}
+          />
+        </BaseSidebar>
+      </div>
     </div>
   )
 } 

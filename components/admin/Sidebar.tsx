@@ -13,7 +13,8 @@ import {
   Store,
   Users,
   ShieldCheck,
-  LogOut
+  LogOut,
+  File
 } from 'lucide-react'
 import { useSidebar } from '@/contexts/SidebarContext'
 
@@ -126,38 +127,28 @@ export default function Sidebar() {
     `}>
       <nav className="h-full flex flex-col">
         {/* Header */}
-        <div className="p-4 pb-2 flex flex-col gap-4 border-b border-gray-200">
-          <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
-            {!isCollapsed && (
-              <div className="flex items-center gap-4">
-                <img
-                  src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=100&auto=format&fit=crop"
-                  alt="User Profile"
-                  className="h-12 w-12 rounded-full object-cover border-2 border-emerald-100"
-                />
-                <div className="flex flex-col">
-                  <span className="text-sm font-medium text-gray-700">John Smith</span>
-                  <span className="text-xs text-gray-500">Administrator</span>
-                </div>
-              </div>
-            )}
-
-            <button
-              onClick={toggleSidebar}
-              className={`
-                h-10 w-10 
-                flex items-center justify-center 
-                rounded-md
-                bg-gradient-to-r from-emerald-500 to-green-500
-                text-white
-                transition-all duration-300
-                hover:opacity-90
-                ${isCollapsed ? '' : 'ml-4'}
-              `}
-            >
-              {isCollapsed ? <ChevronLast size={20} /> : <ChevronFirst size={20} />}
-            </button>
-          </div>
+        <div className="p-4 pb-2 flex justify-between items-center border-b border-gray-200">
+          {!isCollapsed && (
+            <div className="flex items-center gap-2">
+              <File className="h-6 w-6 text-blue-600" />
+              <span className="text-lg font-bold text-gray-900">CI Files</span>
+            </div>
+          )}
+          <button
+            onClick={toggleSidebar}
+            className={`
+              h-10 w-10 
+              flex items-center justify-center 
+              rounded-md
+              bg-blue-50 
+              text-blue-600
+              transition-all duration-300
+              hover:bg-blue-100
+              ${isCollapsed ? 'ml-auto' : ''}
+            `}
+          >
+            {isCollapsed ? <ChevronLast size={20} /> : <ChevronFirst size={20} />}
+          </button>
         </div>
 
         {/* Menu Sections */}
@@ -186,7 +177,7 @@ export default function Sidebar() {
                   >
                     <div className={`
                       h-12 w-12 flex items-center justify-center
-                      ${isActive ? 'bg-gradient-to-r from-emerald-500 to-green-500' : 'bg-gray-50'}
+                      ${isActive ? 'bg-gradient-to-r from-blue-500 to-blue-600' : 'bg-gray-50'}
                       transition-all duration-300
                       transform
                       ${isActive ? 'scale-100' : 'group-hover:scale-95'}
@@ -206,15 +197,14 @@ export default function Sidebar() {
                       flex-1 flex items-center
                       px-3 h-12
                       ${isCollapsed ? 'hidden' : 'block'}
-                      ${isActive ? 'bg-emerald-50' : 'hover:bg-gray-50'}
+                      ${isActive ? 'bg-blue-50' : 'hover:bg-gray-50'}
                       transition-all duration-300
                       transform origin-left
                       ${isActive ? 'translate-x-0' : 'group-hover:translate-x-1'}
                     `}>
                       <span className={`
                         whitespace-nowrap
-                        ${isActive ? 'text-emerald-600' : 'text-gray-600'}
-                        ${isActive ? 'font-medium' : ''}
+                        ${isActive ? 'text-blue-600 font-medium' : 'text-gray-600'}
                         transition-all duration-300
                       `}>
                         {item.name}
@@ -240,23 +230,6 @@ export default function Sidebar() {
               })}
             </div>
           ))}
-        </div>
-
-        {/* Logout Button */}
-        <div className="border-t border-gray-200 p-3">
-          <button 
-            onClick={() => {/* Add logout logic here */}}
-            className={`
-              w-full flex items-center gap-3 px-3 py-2.5
-              text-gray-600 hover:bg-gray-50 rounded-md transition-all duration-300
-              ${isCollapsed ? 'justify-center' : ''}
-            `}
-          >
-            <div className="h-10 w-10 flex items-center justify-center rounded-md bg-gray-50">
-              <LogOut size={20} className="text-gray-500" />
-            </div>
-            <span className={isCollapsed ? 'hidden' : 'block'}>Logout</span>
-          </button>
         </div>
       </nav>
     </aside>

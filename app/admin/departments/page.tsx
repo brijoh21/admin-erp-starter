@@ -8,6 +8,7 @@ import SearchHeader from '@/components/common/SearchHeader'
 import DepartmentForm from '@/components/admin/departments/DepartmentForm'
 import BaseSidebar from '@/components/admin/shared/BaseSidebar'
 import Table from '@/components/common/Table'
+import DashboardHeader from '@/components/common/DashboardHeader'
 
 interface Department {
   id: string
@@ -130,53 +131,53 @@ export default function DepartmentsPage() {
   ]
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Departments</h1>
-          <p className="text-gray-500">Manage your organization's departments</p>
-        </div>
-      </div>
-
-      <SearchHeader
-        searchPlaceholder="Search departments..."
-        onSearch={setSearchQuery}
-        onFilter={() => {}}
-        addButton={{
-          label: "Add Department",
-          onClick: () => setIsOpen(true)
-        }}
+    <div className="min-h-screen bg-gray-50">
+      <DashboardHeader 
+        title="Departments" 
+        subtitle="Manage your organization's departments"
       />
-
-      <Table
-        columns={columns}
-        data={departments}
-      />
-
-      <BaseSidebar
-        isOpen={isOpen}
-        onClose={() => {
-          setIsOpen(false)
-          setSelectedDepartment(null)
-        }}
-        title={selectedDepartment ? 'Edit Department' : 'Add Department'}
-        subtitle={selectedDepartment 
-          ? 'Update the department information below' 
-          : 'Fill in the information below to create a new department'
-        }
-        onSubmit={handleSubmit}
-        submitLabel={selectedDepartment ? 'Save Changes' : 'Create Department'}
-      >
-        <DepartmentForm
-          initialData={selectedDepartment ? {
-            name: selectedDepartment.name,
-            description: selectedDepartment.description,
-            manager: selectedDepartment.manager,
-            status: selectedDepartment.status
-          } : undefined}
-          onSubmit={handleSubmit}
+      
+      <div className="p-8">
+        <SearchHeader
+          searchPlaceholder="Search departments..."
+          onSearch={setSearchQuery}
+          onFilter={() => {}}
+          addButton={{
+            label: "Add Department",
+            onClick: () => setIsOpen(true)
+          }}
         />
-      </BaseSidebar>
+
+        <Table
+          columns={columns}
+          data={departments}
+        />
+
+        <BaseSidebar
+          isOpen={isOpen}
+          onClose={() => {
+            setIsOpen(false)
+            setSelectedDepartment(null)
+          }}
+          title={selectedDepartment ? 'Edit Department' : 'Add Department'}
+          subtitle={selectedDepartment 
+            ? 'Update the department information below' 
+            : 'Fill in the information below to create a new department'
+          }
+          onSubmit={handleSubmit}
+          submitLabel={selectedDepartment ? 'Save Changes' : 'Create Department'}
+        >
+          <DepartmentForm
+            initialData={selectedDepartment ? {
+              name: selectedDepartment.name,
+              description: selectedDepartment.description,
+              manager: selectedDepartment.manager,
+              status: selectedDepartment.status
+            } : undefined}
+            onSubmit={handleSubmit}
+          />
+        </BaseSidebar>
+      </div>
     </div>
   )
 } 

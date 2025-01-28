@@ -1,7 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import { Tags, Search, Filter, Plus, MoreVertical } from 'lucide-react'
+import { Tags, Plus, Filter, Search, Check, X, MoreVertical } from 'lucide-react'
+import SearchHeader from '@/components/common/SearchHeader'
+import DashboardHeader from '@/components/common/DashboardHeader'
+import Table from '@/components/common/Table'
+import { useNotifications } from '@/contexts/NotificationsContext'
+import { toast } from 'react-hot-toast'
 
 interface Category {
   id: string
@@ -40,83 +45,103 @@ export default function CategoriesPage() {
     }
   ])
 
+  const [searchQuery, setSearchQuery] = useState('')
+  const { addNotification } = useNotifications()
+
+  const handleAddCategory = () => {
+    // Add your category creation logic here
+    addNotification({
+      title: 'New Category Added',
+      message: 'A new expense category has been created',
+      isRead: false
+    })
+    toast.success('Category created successfully')
+  }
+
+  const columns = [
+    {
+      header: 'Category',
+      accessor: 'name' as const,
+      cell: (category: Category) => (
+        <div className="flex items-center">
+          <div className="h-10 w-10 flex-shrink-0 rounded-lg bg-blue-50 flex items-center justify-center">
+            <Tags className="h-5 w-5 text-blue-600" />
+          </div>
+          <span className="text-sm font-medium text-gray-900 ml-3">{category.name}</span>
+        </div>
+      )
+    },
+    {
+      header: 'Description',
+      accessor: 'description' as const,
+      cell: (category: Category) => (
+        <span className="text-sm text-gray-600">{category.description}</span>
+      )
+    },
+    {
+      header: 'Total Invoices',
+      accessor: 'totalInvoices' as const,
+      cell: (category: Category) => (
+        <span className="text-sm text-gray-900">{category.totalInvoices}</span>
+      )
+    },
+    {
+      header: 'Total Amount',
+      accessor: 'totalAmount' as const,
+      cell: (category: Category) => (
+        <span className="text-sm text-gray-900">AED {category.totalAmount.toLocaleString()}</span>
+      )
+    },
+    {
+      header: 'Status',
+      accessor: 'status' as const,
+      cell: (category: Category) => (
+        <span className={`
+          inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium
+          ${category.status === 'active' ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}
+        `}>
+          {category.status === 'active' ? (
+            <Check className="w-3.5 h-3.5" />
+          ) : (
+            <X className="w-3.5 h-3.5" />
+          )}
+          {category.status.charAt(0).toUpperCase() + category.status.slice(1)}
+        </span>
+      )
+    },
+    {
+      header: 'Actions',
+      accessor: 'actions' as const,
+      cell: (category: Category) => (
+        <button className="text-gray-400 hover:text-gray-500 rounded-lg p-1 hover:bg-gray-100 transition-colors">
+          <MoreVertical className="w-5 h-5" />
+        </button>
+      )
+    }
+  ]
+
   return (
-    <div className="p-8">
-      <div className="flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Categories</h1>
-          <p className="text-gray-500 mt-2">Manage invoice categories</p>
-        </div>
-        <button className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700 transition-colors">
-          <Plus size={20} />
-          Add Category
-        </button>
-      </div>
+    <div className="min-h-screen bg-gray-50">
+      <DashboardHeader 
+        title="Categories" 
+        subtitle="Manage invoice categories"
+      />
+      
+      <div className="p-8">
+        <SearchHeader
+          searchPlaceholder="Search categories..."
+          onSearch={setSearchQuery}
+          onFilter={() => {}}
+          addButton={{
+            label: "Add Category",
+            onClick: handleAddCategory
+          }}
+        />
 
-      {/* Controls */}
-      <div className="flex gap-4 mb-6">
-        <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-          <input
-            type="text"
-            placeholder="Search categories..."
-            className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-        <button className="px-4 py-2 border border-gray-200 rounded-lg flex items-center gap-2 hover:bg-gray-50 transition-colors">
-          <Filter size={20} />
-          Filter
-        </button>
-      </div>
-
-      {/* Categories Table */}
-      <div className="bg-white rounded-lg shadow-sm overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-50 border-b border-gray-200">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Invoices</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Amount</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {categories.map((category) => (
-              <tr key={category.id} className="hover:bg-gray-50 transition-colors">
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="flex items-center">
-                    <Tags size={20} className="text-gray-400 mr-2" />
-                    <span className="text-sm font-medium text-gray-900">{category.name}</span>
-                  </div>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {category.description}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  {category.totalInvoices}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  AED {category.totalAmount.toLocaleString()}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <span className={`
-                    px-2 py-1 text-xs font-medium rounded-full
-                    ${category.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}
-                  `}>
-                    {category.status.charAt(0).toUpperCase() + category.status.slice(1)}
-                  </span>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                  <button className="text-gray-400 hover:text-gray-500">
-                    <MoreVertical size={20} />
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <Table
+          columns={columns}
+          data={categories}
+        />
       </div>
     </div>
   )

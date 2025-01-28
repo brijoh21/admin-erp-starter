@@ -7,6 +7,7 @@ import SearchHeader from '@/components/common/SearchHeader'
 import BaseSidebar from '@/components/admin/shared/BaseSidebar'
 import UserForm from '@/components/admin/users/UserForm'
 import Table from '@/components/common/Table'
+import DashboardHeader from '@/components/common/DashboardHeader'
 
 interface User {
   id: string
@@ -143,54 +144,54 @@ export default function SystemUsersPage() {
   ]
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">System Users</h1>
-          <p className="text-gray-500">Manage your organization's users</p>
-        </div>
-      </div>
-
-      <SearchHeader
-        searchPlaceholder="Search users..."
-        onSearch={setSearchQuery}
-        onFilter={() => {}}
-        addButton={{
-          label: "Add User",
-          onClick: () => setIsOpen(true)
-        }}
+    <div className="min-h-screen bg-gray-50">
+      <DashboardHeader 
+        title="System Users" 
+        subtitle="Manage your organization's users"
       />
-
-      <Table
-        columns={columns}
-        data={users}
-      />
-
-      <BaseSidebar
-        isOpen={isOpen}
-        onClose={() => {
-          setIsOpen(false)
-          setSelectedUser(null)
-        }}
-        title={selectedUser ? 'Edit User' : 'Add User'}
-        subtitle={selectedUser 
-          ? 'Update the user information below' 
-          : 'Fill in the information below to create a new user'
-        }
-        onSubmit={handleSubmit}
-        submitLabel={selectedUser ? 'Save Changes' : 'Create User'}
-      >
-        <UserForm
-          initialData={selectedUser ? {
-            name: selectedUser.name,
-            email: selectedUser.email,
-            role: selectedUser.role,
-            department: selectedUser.department,
-            status: selectedUser.status
-          } : undefined}
-          onSubmit={handleSubmit}
+      
+      <div className="p-8">
+        <SearchHeader
+          searchPlaceholder="Search users..."
+          onSearch={setSearchQuery}
+          onFilter={() => {}}
+          addButton={{
+            label: "Add User",
+            onClick: () => setIsOpen(true)
+          }}
         />
-      </BaseSidebar>
+
+        <Table
+          columns={columns}
+          data={users}
+        />
+
+        <BaseSidebar
+          isOpen={isOpen}
+          onClose={() => {
+            setIsOpen(false)
+            setSelectedUser(null)
+          }}
+          title={selectedUser ? 'Edit User' : 'Add User'}
+          subtitle={selectedUser 
+            ? 'Update the user information below' 
+            : 'Fill in the information below to create a new user'
+          }
+          onSubmit={handleSubmit}
+          submitLabel={selectedUser ? 'Save Changes' : 'Create User'}
+        >
+          <UserForm
+            initialData={selectedUser ? {
+              name: selectedUser.name,
+              email: selectedUser.email,
+              role: selectedUser.role,
+              department: selectedUser.department,
+              status: selectedUser.status
+            } : undefined}
+            onSubmit={handleSubmit}
+          />
+        </BaseSidebar>
+      </div>
     </div>
   )
 } 
