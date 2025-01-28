@@ -1,10 +1,13 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { Settings, LogOut, ChevronDown, Bell, User, Shield, HelpCircle, Globe } from 'lucide-react'
+import { Settings, LogOut, ChevronDown, Bell, User, Shield, HelpCircle, Globe, X } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useNotifications } from '@/contexts/NotificationsContext'
+import { signOut } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
+import { toast } from 'react-hot-toast'
 
 interface LanguageOption {
   code: string
@@ -35,6 +38,7 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
   const languageRef = useRef<HTMLDivElement>(null)
   
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications()
+  const router = useRouter()
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -55,6 +59,59 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
+
+  const handleLogout = async () => {
+    try {
+      await signOut({ 
+        redirect: false 
+      })
+      
+      // Show logout notification
+      toast.custom(
+        (t) => (
+          <div
+            className={`${
+              t.visible ? 'animate-in fade-in slide-in-from-top-2 zoom-in-95 duration-300' : 'animate-out fade-out slide-out-to-top-2 zoom-out-95 duration-200'
+            } max-w-md w-full bg-blue-50 rounded-lg pointer-events-auto flex border border-blue-200 transform-gpu`}
+          >
+            <div className="flex-1 w-0 p-4">
+              <div className="flex items-start">
+                <div className="flex-shrink-0 pt-0.5">
+                  <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center animate-bounce">
+                    <LogOut className="h-6 w-6 text-blue-600 animate-pulse" />
+                  </div>
+                </div>
+                <div className="ml-3 flex-1">
+                  <p className="text-sm font-medium text-blue-900">
+                    Logged Out Successfully
+                  </p>
+                  <p className="mt-1 text-sm text-blue-700">
+                    Thank you for using CI Accounting. See you soon!
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="flex border-l border-blue-200">
+              <button
+                onClick={() => toast.dismiss(t.id)}
+                className="w-full border border-transparent rounded-none rounded-r-lg p-4 flex items-center justify-center text-sm font-medium text-blue-600 hover:text-blue-500 focus:outline-none transform transition-transform hover:scale-110 active:scale-95"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+        ),
+        {
+          duration: 3000,
+          position: 'top-center',
+        }
+      )
+
+      router.push('/login')
+    } catch (error) {
+      console.error('Logout error:', error)
+    }
+  }
 
   return (
     <div className="flex justify-between items-center py-6 px-8 bg-white border-b border-gray-100">
@@ -182,6 +239,9 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
           )}
         </div>
 
+        {/* Separator */}
+        <div className="h-8 w-0.5 bg-gray-200 rounded-full" />
+
         {/* Profile Section */}
         <div className="relative" ref={dropdownRef}>
           <button
@@ -256,7 +316,7 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
               </div>
               <div className="p-2 border-t border-gray-100">
                 <button 
-                  onClick={() => console.log('Logout clicked')}
+                  onClick={handleLogout}
                   className="flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-md transition-colors w-full"
                 >
                   <LogOut size={16} />
