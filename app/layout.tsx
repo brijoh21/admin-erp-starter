@@ -40,7 +40,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${titilliumWeb.className} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${titilliumWeb.className} antialiased bg-gray-50`}
       >
         <Providers>
           {children}

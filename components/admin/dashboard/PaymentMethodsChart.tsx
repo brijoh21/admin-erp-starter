@@ -1,63 +1,41 @@
 'use client'
 
-import { Doughnut } from 'react-chartjs-2'
-import {
-  Chart as ChartJS,
-  ArcElement,
-  Tooltip,
-  Legend,
-  ChartData,
-  ChartOptions
-} from 'chart.js'
+import { Card, Title, DonutChart } from '@tremor/react'
 
-ChartJS.register(ArcElement, Tooltip, Legend)
+interface PaymentMethod {
+  name: string
+  value: number
+}
 
 interface PaymentMethodsChartProps {
-  data: {
-    name: string
-    value: number
-    percentage: number
-    color: string
-  }[]
+  data: PaymentMethod[]
 }
 
 export default function PaymentMethodsChart({ data }: PaymentMethodsChartProps) {
-  const chartData: ChartData<'doughnut'> = {
-    labels: data.map(item => item.name),
-    datasets: [
-      {
-        data: data.map(item => item.value),
-        backgroundColor: data.map(item => item.color),
-        borderWidth: 0,
-      },
-    ],
-  }
-
-  const options: ChartOptions<'doughnut'> = {
-    responsive: true,
-    maintainAspectRatio: true,
-    aspectRatio: 1.5,
-    plugins: {
-      legend: {
-        position: 'bottom' as const,
-        align: 'center',
-        labels: {
-          boxWidth: 8,
-          usePointStyle: true,
-          pointStyle: 'circle',
-          padding: 20
-        }
-      }
-    },
-    cutout: '70%',
-  }
-
   return (
-    <div className="w-full h-[400px]">
-      <h2 className="text-lg font-semibold text-gray-900 mb-4">Payment Methods Distribution</h2>
-      <div className="h-[calc(100%-2rem)]">
-        <Doughnut data={chartData} options={options} />
-      </div>
-    </div>
+    <Card className="h-full">
+      <Title>Payment Methods</Title>
+      <DonutChart
+        className="mt-6 h-[300px]"
+        data={data}
+        category="value"
+        index="name"
+        colors={["blue-500", "blue-400", "blue-300", "blue-200"]}
+        valueFormatter={(value) => `$${value.toLocaleString()}`}
+        customTooltip={({ payload }) => {
+          if (!payload?.[0]) return null;
+          return (
+            <div className="bg-white p-2 border border-gray-200 rounded-lg shadow-lg">
+              <div className="text-gray-900 font-medium">
+                {payload[0]?.payload?.name}
+              </div>
+              <div className="text-blue-600">
+                ${payload[0]?.value?.toLocaleString()}
+              </div>
+            </div>
+          );
+        }}
+      />
+    </Card>
   )
 } 

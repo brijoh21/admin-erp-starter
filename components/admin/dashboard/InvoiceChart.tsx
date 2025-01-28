@@ -1,108 +1,99 @@
 'use client'
 
-import { Line } from 'react-chartjs-2'
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  ChartData,
-  ChartOptions,
-} from 'chart.js'
-
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend
-)
+import { useState } from 'react'
+import { Card, Title, BarChart, TabGroup, Tab } from '@tremor/react'
 
 interface InvoiceChartProps {
-  data: number[]
+  data: {
+    IT: number[]
+    Finance: number[]
+    Operations: number[]
+  }
 }
 
 export default function InvoiceChart({ data }: InvoiceChartProps) {
-  const months = ['Jan 17', 'Jan 18', 'Jan 19', 'Jan 20', 'Jan 21', 'Jan 22', 'Jan 23']
+  const [selectedPeriod, setSelectedPeriod] = useState('monthly')
 
-  const chartData: ChartData<'line'> = {
-    labels: months,
-    datasets: [
-      {
-        label: 'Paid Invoices',
-        data: data,
-        borderColor: '#4318FF',
-        backgroundColor: '#4318FF',
-        tension: 0.4,
-      },
-      {
-        label: 'Pending Invoices',
-        data: data.map(val => val * 0.3), // Example: 30% of paid invoices are pending
-        borderColor: '#05CD99',
-        backgroundColor: '#05CD99',
-        tension: 0.4,
-      },
-    ],
-  }
+  // Monthly data (using the first 12 entries)
+  const monthlyData = [
+    { month: 'Jan', Sales: 145000 },
+    { month: 'Feb', Sales: 160000 },
+    { month: 'Mar', Sales: 155000 },
+    { month: 'Apr', Sales: 175000 },
+    { month: 'May', Sales: 165000 },
+    { month: 'Jun', Sales: 185000 },
+    { month: 'Jul', Sales: 175000 },
+    { month: 'Aug', Sales: 190000 },
+    { month: 'Sep', Sales: 185000 },
+    { month: 'Oct', Sales: 195000 },
+    { month: 'Nov', Sales: 190000 },
+    { month: 'Dec', Sales: 200000 },
+  ]
 
-  const options: ChartOptions<'line'> = {
-    responsive: true,
-    maintainAspectRatio: true,
-    aspectRatio: 2,
-    plugins: {
-      legend: {
-        position: 'top' as const,
-        align: 'end',
-        labels: {
-          boxWidth: 8,
-          usePointStyle: true,
-          pointStyle: 'circle'
-        }
-      },
-      title: {
-        display: false
-      },
-    },
-    scales: {
-      y: {
-        beginAtZero: true,
-        ticks: {
-          callback: function(value) {
-            return `AED ${value}`
-          }
-        },
-        grid: {
-          display: true,
-          drawBorder: false,
-        }
-      },
-      x: {
-        grid: {
-          display: false,
-          drawBorder: false,
-        }
-      }
-    },
-    elements: {
-      point: {
-        radius: 4,
-        hoverRadius: 6,
-      }
-    }
-  }
+  // Weekly data
+  const weeklyData = data.IT.map((_, index) => ({
+    month: `Week ${index + 1}`,
+    Sales: data.IT[index] + data.Finance[index] + data.Operations[index],
+  }))
+
+  const chartData = selectedPeriod === 'monthly' ? monthlyData : weeklyData
 
   return (
-    <div className="w-full h-[400px]">
-      <h2 className="text-lg font-semibold text-gray-900 mb-4">Invoice Overview</h2>
-      <div className="h-[calc(100%-2rem)]">
-        <Line data={chartData} options={options} />
+    <Card className="h-full">
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <Title>Invoice Overview</Title>
+          <p className="mt-1 text-sm text-gray-600">
+            Number of invoices processed by department
+          </p>
+        </div>
+        <div className="flex gap-2 bg-gray-100 p-1 rounded-lg">
+          <button
+            onClick={() => setSelectedPeriod('monthly')}
+            className={`px-4 py-2 text-sm rounded-md transition-all ${
+              selectedPeriod === 'monthly'
+                ? 'bg-white text-gray-900 shadow-sm'
+                : 'text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            Monthly
+          </button>
+          <button
+            onClick={() => setSelectedPeriod('weekly')}
+            className={`px-4 py-2 text-sm rounded-md transition-all ${
+              selectedPeriod === 'weekly'
+                ? 'bg-white text-gray-900 shadow-sm'
+                : 'text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            Weekly
+          </button>
+        </div>
       </div>
-    </div>
+      <BarChart
+        className="mt-4 h-[300px]"
+        data={chartData}
+        index="month"
+        categories={['Sales']}
+        colors={["blue-500"]}
+        valueFormatter={(value) => `$${value.toLocaleString()}`}
+        yAxisWidth={100}
+        showAnimation={true}
+        showLegend={false}
+        customTooltip={({ payload }) => {
+          if (!payload?.[0]) return null;
+          return (
+            <div className="bg-white p-2 border border-gray-200 rounded-lg shadow-lg">
+              <div className="text-gray-900 font-medium">
+                {payload[0]?.payload?.month}
+              </div>
+              <div className="text-blue-600">
+                ${payload[0]?.value?.toLocaleString()}
+              </div>
+            </div>
+          );
+        }}
+      />
+    </Card>
   )
 } 

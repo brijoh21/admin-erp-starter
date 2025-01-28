@@ -126,23 +126,42 @@ export default function Sidebar() {
     `}>
       <nav className="h-full flex flex-col">
         {/* Header */}
-        <div className="p-4 pb-2 flex justify-between items-center border-b border-gray-100">
-          <span className={`overflow-hidden transition-all ${isCollapsed ? "w-0" : "w-full"} font-bold text-xl text-blue-600`}>
-            CI Files
-          </span>
-          <button
-            onClick={toggleSidebar}
-            className="p-1.5 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors"
-          >
-            {isCollapsed ? 
-              <ChevronLast size={22} className="text-blue-600" /> : 
-              <ChevronFirst size={22} className="text-blue-600" />
-            }
-          </button>
+        <div className="p-4 pb-2 flex flex-col gap-4 border-b border-gray-200">
+          <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
+            {!isCollapsed && (
+              <div className="flex items-center gap-4">
+                <img
+                  src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=100&auto=format&fit=crop"
+                  alt="User Profile"
+                  className="h-12 w-12 rounded-full object-cover border-2 border-emerald-100"
+                />
+                <div className="flex flex-col">
+                  <span className="text-sm font-medium text-gray-700">John Smith</span>
+                  <span className="text-xs text-gray-500">Administrator</span>
+                </div>
+              </div>
+            )}
+
+            <button
+              onClick={toggleSidebar}
+              className={`
+                h-10 w-10 
+                flex items-center justify-center 
+                rounded-md
+                bg-gradient-to-r from-emerald-500 to-green-500
+                text-white
+                transition-all duration-300
+                hover:opacity-90
+                ${isCollapsed ? '' : 'ml-4'}
+              `}
+            >
+              {isCollapsed ? <ChevronLast size={20} /> : <ChevronFirst size={20} />}
+            </button>
+          </div>
         </div>
 
         {/* Menu Sections */}
-        <div className="flex-1 px-3 py-4 space-y-6 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent">
+        <div className="flex-1 px-3 py-6 space-y-6 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent">
           {menuItems.map((section, index) => (
             <div key={index} className="space-y-2">
               <h2 className={`text-xs font-semibold text-gray-400 uppercase px-2 ${isCollapsed ? 'hidden' : 'block'}`}>
@@ -171,6 +190,7 @@ export default function Sidebar() {
                       transition-all duration-300
                       transform
                       ${isActive ? 'scale-100' : 'group-hover:scale-95'}
+                      ${isCollapsed && isActive ? 'rounded-lg' : ''}
                     `}>
                       <Icon 
                         size={20}
