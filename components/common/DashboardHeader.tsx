@@ -5,7 +5,7 @@ import { Settings, LogOut, ChevronDown, Bell, User, Shield, HelpCircle, Globe, X
 import Link from 'next/link'
 import Image from 'next/image'
 import { useNotifications } from '@/contexts/NotificationsContext'
-import { signOut } from 'next-auth/react'
+import { signOut, useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-hot-toast'
 
@@ -37,8 +37,24 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
   const notificationsRef = useRef<HTMLDivElement>(null)
   const languageRef = useRef<HTMLDivElement>(null)
   
-  const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications()
+  const { data: session } = useSession()
   const router = useRouter()
+  
+  // Mock notification state
+  const [notifications, setNotifications] = useState([
+    { id: 1, title: 'New User Registered', message: 'A new user has joined the platform', time: '5 minutes ago', isRead: false },
+    { id: 2, title: 'System Update', message: 'Dashboard components have been updated', time: '1 hour ago', isRead: true },
+    { id: 3, title: 'Analytics Report', message: 'Monthly analytics report is ready', time: '2 hours ago', isRead: false }
+  ])
+  const unreadCount = notifications.filter(n => !n.isRead).length
+  
+  const markAsRead = (id: number) => {
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n))
+  }
+  
+  const markAllAsRead = () => {
+    setNotifications(prev => prev.map(n => ({ ...n, isRead: true })))
+  }
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -68,7 +84,7 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
       
       // Show logout notification
       toast.custom(
-        (t) => (
+        (t: any) => (
           <div
             className={`${
               t.visible ? 'animate-in fade-in slide-in-from-top-2 zoom-in-95 duration-300' : 'animate-out fade-out slide-out-to-top-2 zoom-out-95 duration-200'
@@ -86,7 +102,7 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
                     Logged Out Successfully
                   </p>
                   <p className="mt-1 text-sm text-blue-700">
-                    Thank you for using CI Accounting. See you soon!
+                    Thank you for using Admin Dashboard Startup. See you soon!
                   </p>
                 </div>
               </div>
@@ -264,8 +280,8 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
                 </div>
               </div>
               <div className="hidden sm:block text-left">
-                <p className="text-sm font-medium text-gray-700">John Smith</p>
-                <p className="text-xs text-gray-500">Administrator</p>
+                <p className="text-sm font-medium text-gray-700">{session?.user?.name || 'Admin User'}</p>
+                <p className="text-xs text-gray-500">{(session?.user as any)?.role || 'Administrator'}</p>
               </div>
             </div>
             <ChevronDown 
@@ -281,8 +297,8 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
             <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-lg shadow-xl border border-gray-100 z-50 overflow-hidden
               animate-in slide-in-from-top-2 duration-200">
               <div className="p-4 border-b border-gray-100">
-                <p className="text-sm font-medium text-gray-900">John Smith</p>
-                <p className="text-xs text-gray-500">john.smith@example.com</p>
+                <p className="text-sm font-medium text-gray-900">{session?.user?.name || 'Admin User'}</p>
+                <p className="text-xs text-gray-500">{session?.user?.email || 'admin@startup.com'}</p>
               </div>
               <div className="p-2">
                 <Link 

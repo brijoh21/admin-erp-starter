@@ -47,7 +47,7 @@ export default function LoginPage() {
       } else {
         // Show success notification with improved styling
         toast.custom(
-          (t) => (
+          (t: any) => (
             <div
               className={`${
                 t.visible ? 'animate-in fade-in slide-in-from-top-2 zoom-in-95 duration-300' : 'animate-out fade-out slide-out-to-top-2 zoom-out-95 duration-200'
@@ -97,7 +97,7 @@ export default function LoginPage() {
       
       // Show error notification with improved styling
       toast.custom(
-        (t) => (
+        (t: any) => (
           <div
             className={`${
               t.visible ? 'animate-in fade-in slide-in-from-top-2 zoom-in-95 duration-300' : 'animate-out fade-out slide-out-to-top-2 zoom-out-95 duration-200'
