@@ -80,12 +80,7 @@ export default function Sidebar() {
           iconColor: 'text-green-600',
           bgColor: 'bg-green-50',
           activeBg: 'bg-green-600'
-        }
-      ]
-    },
-    {
-      title: 'COMPONENTS',
-      items: [
+        },
         {
           name: 'UI Components',
           path: '/admin/components',
