@@ -2,10 +2,11 @@
 
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
-import { FormEvent, useState } from 'react'
-import { File, KeyRound, User, Loader2, Eye, EyeOff, X } from 'lucide-react'
+import { useState } from 'react'
+import { File, KeyRound, User, X } from 'lucide-react'
 import { toast } from 'react-hot-toast'
-import Image from 'next/image'
+import { ModernInput, ModernButton } from '@/components/ui/modern-input'
+
 
 // Predefined credentials for development
 const DEFAULT_CREDENTIALS = {
@@ -13,24 +14,15 @@ const DEFAULT_CREDENTIALS = {
   password: 'admin123'
 }
 
-// Add keyframes for animations
-const toastAnimation = {
-  enter: 'transform transition-all duration-300 ease-out',
-  enterFrom: 'opacity-0 scale-95 translate-y-2',
-  enterTo: 'opacity-100 scale-100 translate-y-0',
-  leave: 'transform transition-all duration-200 ease-in',
-  leaveFrom: 'opacity-100 scale-100 translate-y-0',
-  leaveTo: 'opacity-0 scale-95 translate-y-2',
-}
+
 
 export default function LoginPage() {
   const router = useRouter()
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
-  const [showPassword, setShowPassword] = useState(false)
   const [credentials, setCredentials] = useState(DEFAULT_CREDENTIALS)
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setIsLoading(true)
     setError('')
@@ -45,9 +37,9 @@ export default function LoginPage() {
       if (response?.error) {
         setError('Invalid credentials')
       } else {
-        // Show success notification with improved styling
+        // Show success notification with green theme
         toast.custom(
-          (t: any) => (
+          (t) => (
             <div
               className={`${
                 t.visible ? 'animate-in fade-in slide-in-from-top-2 zoom-in-95 duration-300' : 'animate-out fade-out slide-out-to-top-2 zoom-out-95 duration-200'
@@ -97,7 +89,7 @@ export default function LoginPage() {
       
       // Show error notification with improved styling
       toast.custom(
-        (t: any) => (
+        (t) => (
           <div
             className={`${
               t.visible ? 'animate-in fade-in slide-in-from-top-2 zoom-in-95 duration-300' : 'animate-out fade-out slide-out-to-top-2 zoom-out-95 duration-200'
@@ -141,11 +133,11 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-blue-50">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 via-white to-green-50">
       {/* Background Pattern */}
       <div className="absolute inset-0 z-0 opacity-50">
         <div className="absolute inset-0" style={{ 
-          backgroundImage: 'radial-gradient(circle at 1px 1px, #3b82f6 1px, transparent 0)',
+          backgroundImage: 'radial-gradient(circle at 1px 1px, #10b981 1px, transparent 0)',
           backgroundSize: '40px 40px'
         }}></div>
       </div>
@@ -155,7 +147,7 @@ export default function LoginPage() {
         {/* Logo and Title */}
         <div className="text-center mb-8">
           <div className="flex justify-center mb-4">
-            <div className="h-16 w-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center shadow-lg transform -rotate-6 hover:rotate-0 transition-transform duration-300">
+            <div className="h-16 w-16 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center shadow-lg transform -rotate-6 hover:rotate-0 transition-transform duration-300">
               <File className="h-8 w-8 text-white" />
             </div>
           </div>
@@ -171,108 +163,37 @@ export default function LoginPage() {
           )}
 
           {/* Username Input */}
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <User className="h-5 w-5 text-gray-400" />
-            </div>
-            <input
-              id="username"
-              name="username"
-              type="text"
-              value={credentials.username}
-              onChange={(e) => setCredentials(prev => ({ ...prev, username: e.target.value }))}
-              placeholder=" "
-              className="block w-full pl-11 pr-4 py-3 bg-white/50 border border-gray-200 rounded-md
-                focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                text-gray-900 text-sm transition-all
-                hover:border-gray-300 peer"
-            />
-            <label
-              htmlFor="username"
-              className="absolute text-sm text-gray-500 duration-300 transform 
-                -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-white/70 
-                px-2 peer-focus:px-2 peer-focus:text-blue-600 
-                peer-placeholder-shown:scale-100 
-                peer-placeholder-shown:-translate-y-1/2 
-                peer-placeholder-shown:top-1/2 
-                peer-focus:top-2 peer-focus:scale-75 
-                peer-focus:-translate-y-4 left-9"
-            >
-              Username
-            </label>
-          </div>
+          <ModernInput
+            label="Username"
+            type="text"
+            value={credentials.username}
+            onChange={(value) => setCredentials(prev => ({ ...prev, username: value }))}
+            required
+            className="mb-4"
+          />
 
           {/* Password Input */}
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <KeyRound className="h-5 w-5 text-gray-400" />
-            </div>
-            <input
-              id="password"
-              name="password"
-              type={showPassword ? "text" : "password"}
-              value={credentials.password}
-              onChange={(e) => setCredentials(prev => ({ ...prev, password: e.target.value }))}
-              placeholder=" "
-              className="block w-full pl-11 pr-12 py-3 bg-white/50 border border-gray-200 rounded-md
-                focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                text-gray-900 text-sm transition-all
-                hover:border-gray-300 peer"
-            />
-            <label
-              htmlFor="password"
-              className="absolute text-sm text-gray-500 duration-300 transform 
-                -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-white/70 
-                px-2 peer-focus:px-2 peer-focus:text-blue-600 
-                peer-placeholder-shown:scale-100 
-                peer-placeholder-shown:-translate-y-1/2 
-                peer-placeholder-shown:top-1/2 
-                peer-focus:top-2 peer-focus:scale-75 
-                peer-focus:-translate-y-4 left-9"
-            >
-              Password
-            </label>
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
-            >
-              {showPassword ? (
-                <EyeOff className="h-5 w-5" />
-              ) : (
-                <Eye className="h-5 w-5" />
-              )}
-            </button>
-          </div>
+          <ModernInput
+            label="Password"
+            type="password"
+            value={credentials.password}
+            onChange={(value) => setCredentials(prev => ({ ...prev, password: value }))}
+            showPasswordToggle
+            required
+            className="mb-6"
+          />
 
           {/* Submit Button */}
-          <button
+          <ModernButton
             type="submit"
             disabled={isLoading}
-            className="group h-10 w-full bg-blue-600 text-white rounded-md flex items-center gap-2 
-              hover:bg-blue-700 active:bg-blue-800
-              transition-all duration-300
-              transform hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-500/20
-              active:scale-[0.98] active:shadow-md
-              relative overflow-hidden
-              before:absolute before:inset-0 before:bg-blue-400/20 
-              before:translate-x-[-100%] hover:before:translate-x-[100%]
-              before:transition-transform before:duration-700
-              before:pointer-events-none
-              disabled:opacity-70 disabled:cursor-not-allowed
-              disabled:hover:scale-100 disabled:hover:shadow-none mt-8"
+            loading={isLoading}
+            variant="primary"
+            size="md"
+            className="w-full mt-8"
           >
-            <span className="relative flex items-center justify-center gap-2 w-full">
-              {isLoading ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Signing in...</span>
-                </>
-              ) : (
-                <span>Sign in</span>
-              )}
-            </span>
-          </button>
+            Sign in
+          </ModernButton>
 
           {/* Development Note */}
           <div className="mt-6 text-center">
@@ -284,4 +205,4 @@ export default function LoginPage() {
       </div>
     </div>
   )
-} 
+}

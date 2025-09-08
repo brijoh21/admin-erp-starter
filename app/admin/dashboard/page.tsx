@@ -1,162 +1,23 @@
 'use client'
 
-import { useState } from 'react'
-import { Receipt, TrendingUp, Users, Clock, CreditCard, Eye, MoreVertical, Download, Check, X, Loader2, ArrowRight } from 'lucide-react'
+
 import { 
   Users as PhUsers, 
   CurrencyDollar,
+  Activity,
   Package,
-  Storefront,
-  X as PhX,
-  Activity
+  X as PhX
 } from 'phosphor-react'
-import { PieChart, Pie, Cell, Legend, ResponsiveContainer, Tooltip } from 'recharts'
-import DashboardHeader from '@/components/common/DashboardHeader'
+import { useState } from 'react'
+import DashboardHeader from '@/components/admin/DashboardHeader'
 import StatsCard from '@/components/admin/dashboard/StatsCard'
 import LicenseActivationsChart from '@/components/admin/dashboard/LicenseActivationsChart'
 import RevenueTrendsChart from '@/components/admin/dashboard/RevenueTrendsChart'
-import Table from '@/components/common/Table'
-import Link from 'next/link'
 
-const recentProducts = [
-  {
-    id: 'PRD-2024-001',
-    category: 'WordPress Themes',
-    name: 'Modern Business Theme',
-    date: 'Jan 15, 2024',
-    uploaded: 'Jan 27, 2024 6:05 PM',
-    uploadedBy: 'John Doe',
-    status: 'Pending'
-  },
-  {
-    id: 'PRD-2024-002',
-    category: 'React Components',
-    name: 'Dashboard UI Kit',
-    date: 'Jan 18, 2024',
-    uploaded: 'Jan 27, 2024 3:15 PM',
-    uploadedBy: 'Sarah Smith',
-    status: 'Approved'
-  },
-  {
-    id: 'PRD-2024-003',
-    category: 'Mobile Apps',
-    name: 'Food Delivery App',
-    date: 'Jan 20, 2024',
-    uploaded: 'Jan 26, 2024 11:30 AM',
-    uploadedBy: 'Mike Johnson',
-    status: 'Pending'
-  },
-  {
-    id: 'PRD-2024-004',
-    category: 'Graphics',
-    name: 'Icon Pack Bundle',
-    date: 'Jan 22, 2024',
-    uploaded: 'Jan 25, 2024 2:45 PM',
-    uploadedBy: 'Emily Brown',
-    status: 'Approved'
-  },
-  {
-    id: 'PRD-2024-005',
-    category: 'Video Templates',
-    name: 'Corporate Intro',
-    date: 'Jan 23, 2024',
-    uploaded: 'Jan 24, 2024 9:20 AM',
-    uploadedBy: 'Alex Wong',
-    status: 'Rejected'
-  }
-]
 
-const categoryData = [
-  { name: 'WordPress', value: 156, color: '#4475F2' },
-  { name: 'Graphics', value: 124, color: '#22C55E' },
-  { name: 'Mobile Apps', value: 98, color: '#8B5CF6' }
-]
 
 export default function DashboardPage() {
   const [activeInfoModal, setActiveInfoModal] = useState<string | null>(null)
-  
-  const PieCustomTooltip = ({ active, payload }: any) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="bg-white p-4 border border-gray-200 rounded-lg shadow-lg">
-          <p className="text-gray-900 font-medium">{payload[0].name} Category</p>
-          <p style={{ color: payload[0].payload.color }} className="font-medium">
-            {payload[0].value} Products
-          </p>
-        </div>
-      )
-    }
-    return null
-  }
-
-  const columns = [
-    {
-      header: 'Product',
-      accessor: 'id' as const,
-      cell: (product: any) => (
-        <div className="flex items-center">
-          <Receipt className="w-5 h-5 text-gray-400 mr-2" />
-          <div>
-            <p className="text-sm font-medium text-gray-900">{product.id}</p>
-            <p className="text-xs text-gray-500">{product.category}</p>
-          </div>
-        </div>
-      )
-    },
-    {
-      header: 'Name',
-      accessor: 'name' as const,
-      cell: (product: any) => (
-        <span className="text-sm text-gray-900">{product.name}</span>
-      )
-    },
-    {
-      header: 'Date',
-      accessor: 'date' as const,
-      cell: (product: any) => (
-        <span className="text-sm text-gray-900">{product.date}</span>
-      )
-    },
-    {
-      header: 'Uploaded by',
-      accessor: 'uploadedBy' as const,
-      cell: (product: any) => (
-        <span className="text-sm text-gray-900">{product.uploadedBy}</span>
-      )
-    },
-    {
-      header: 'Status',
-      accessor: 'status' as const,
-      cell: (product: any) => (
-        <span className={`inline-flex items-center gap-1.5 min-w-[100px] justify-center px-2.5 py-1 rounded-md text-sm font-medium
-          ${product.status === 'Approved' ? 'bg-green-50 text-green-600' : 
-            product.status === 'Rejected' ? 'bg-red-50 text-red-600' : 
-            'bg-orange-50 text-orange-600'}`}>
-          {product.status === 'Approved' && <Check className="w-3.5 h-3.5" />}
-          {product.status === 'Rejected' && <X className="w-3.5 h-3.5" />}
-          {product.status === 'Pending' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-          {product.status}
-        </span>
-      )
-    },
-    {
-      header: 'Actions',
-      accessor: 'actions' as const,
-      cell: (product: any) => (
-        <div className="flex items-center justify-end gap-2">
-          <button className="p-1 hover:bg-gray-100 rounded-lg">
-            <Eye className="w-4 h-4 text-gray-500" />
-          </button>
-          <button className="p-1 hover:bg-gray-100 rounded-lg">
-            <Download className="w-4 h-4 text-gray-500" />
-          </button>
-          <button className="p-1 hover:bg-gray-100 rounded-lg">
-            <MoreVertical className="w-4 h-4 text-gray-500" />
-          </button>
-        </div>
-      )
-    }
-  ]
 
   return (
     <div className="min-h-screen bg-gray-50">

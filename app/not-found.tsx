@@ -55,7 +55,7 @@ export default function NotFound() {
           <h1 className="text-7xl font-bold text-gray-900 mb-4 font-titillium animate-fade-in-up">404</h1>
           <h2 className="text-2xl font-semibold text-gray-800 mb-2 animate-fade-in-up delay-100">Page Not Found</h2>
           <p className="text-gray-600 mb-8 max-w-md animate-fade-in-up delay-200">
-            The page you're looking for doesn't exist or has been moved. 
+            The page you&apos;re looking for doesn&apos;t exist or has been moved. 
             Please check the URL or navigate back to the homepage.
           </p>
 
@@ -76,4 +76,4 @@ export default function NotFound() {
       </div>
     </div>
   )
-} 
+}

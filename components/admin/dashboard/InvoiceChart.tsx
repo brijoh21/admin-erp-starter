@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Card, Title, BarChart, TabGroup, Tab } from '@tremor/react'
+import { Card, Title, BarChart } from '@tremor/react'
 
 interface InvoiceChartProps {
   data: {
@@ -96,4 +96,4 @@ export default function InvoiceChart({ data }: InvoiceChartProps) {
       />
     </Card>
   )
-} 
+}

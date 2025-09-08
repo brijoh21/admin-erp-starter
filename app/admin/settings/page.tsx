@@ -329,7 +329,7 @@ export default function SettingsPage() {
                     <ul className="list-disc list-inside space-y-2 text-sm text-blue-900">
                       <li>Use a strong password with at least 8 characters</li>
                       <li>Include numbers, symbols, and both uppercase and lowercase letters</li>
-                      <li>Don't reuse passwords from other accounts</li>
+                      <li>Don&apos;t reuse passwords from other accounts</li>
                       <li>Enable two-factor authentication for additional security</li>
                       <li>Change your password regularly</li>
                     </ul>
@@ -351,4 +351,4 @@ export default function SettingsPage() {
       </div>
     </div>
   )
-} 
+}

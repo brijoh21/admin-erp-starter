@@ -4,44 +4,21 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  House,
-  Users,
-  ClipboardText,
-  Buildings,
-  UserCircle,
-  CalendarCheck,
-  Wallet,
-  Calculator,
-  ChartBar,
-  Shield,
-  UserGear,
-  Gear,
-  Briefcase,
   CaretLeft,
   CaretRight,
   MagnifyingGlass,
-  Translate,
-  Target,
-  GraduationCap,
-  UserPlus,
-  ClockCounterClockwise,
   FileText,
-  Heart,
   ListChecks,
   CreditCard,
   ChatCircle,
   Folder,
-  Robot,
-  Package,
-  Crown,
-  Receipt,
-  Globe,
   Storefront,
   CheckCircle,
   PlusCircle,
   Key,
   Activity,
-  GitBranch
+  GitBranch,
+  CalendarCheck
 } from 'phosphor-react'
 import { useSidebar } from '@/contexts/SidebarContext'
 
@@ -50,19 +27,9 @@ function cn(...classes: (string | undefined | false)[]): string {
   return classes.filter(Boolean).join(' ')
 }
 
-interface MenuItem {
-  name: string
-  path: string
-  icon: any
-  iconColor: string
-  bgColor: string
-  activeBg: string
-}
 
-interface MenuSection {
-  title: string
-  items: MenuItem[]
-}
+
+
 
 export default function Sidebar() {
   const pathname = usePathname()
@@ -71,36 +38,36 @@ export default function Sidebar() {
 
   const menuItems = [
     {
-      title: 'MAIN',
+      title: 'UI COMPONENTS',
       items: [
         {
-          name: 'Dashboard',
-          path: '/admin/dashboard',
-          icon: ChartBar,
-          iconColor: 'text-green-600',
-          bgColor: 'bg-green-50',
-          activeBg: 'bg-green-600'
-        },
-        {
-          name: 'UI Components',
-          path: '/admin/components',
-          icon: Package,
+          name: 'Buttons',
+          path: '/admin/buttons',
+          icon: PlusCircle,
           iconColor: 'text-blue-600',
           bgColor: 'bg-blue-50',
           activeBg: 'bg-blue-600'
         },
         {
-          name: 'Forms',
-          path: '/admin/forms',
-          icon: ClipboardText,
+          name: 'Checkbox',
+          path: '/admin/checkbox',
+          icon: CheckCircle,
+          iconColor: 'text-green-600',
+          bgColor: 'bg-green-50',
+          activeBg: 'bg-green-600'
+        },
+        {
+          name: 'Modern Input',
+          path: '/admin/input',
+          icon: Key,
           iconColor: 'text-purple-600',
           bgColor: 'bg-purple-50',
           activeBg: 'bg-purple-600'
         },
         {
-          name: 'Charts',
-          path: '/admin/charts',
-          icon: Activity,
+          name: 'Cards',
+          path: '/admin/cards',
+          icon: CreditCard,
           iconColor: 'text-orange-600',
           bgColor: 'bg-orange-50',
           activeBg: 'bg-orange-600'
@@ -108,57 +75,65 @@ export default function Sidebar() {
       ]
     },
     {
-      title: 'DATA MANAGEMENT',
+      title: 'FORM ELEMENTS',
       items: [
         {
-          name: 'Tables',
-          path: '/admin/tables',
-          icon: FileText,
-          iconColor: 'text-green-600',
-          bgColor: 'bg-green-50',
-          activeBg: 'bg-green-600'
-        },
-        {
-          name: 'Users',
-          path: '/admin/users',
-          icon: Users,
-          iconColor: 'text-blue-600',
-          bgColor: 'bg-blue-50',
-          activeBg: 'bg-blue-600'
-        },
-        {
-          name: 'Analytics',
-          path: '/admin/analytics',
-          icon: ChartBar,
-          iconColor: 'text-purple-600',
-          bgColor: 'bg-purple-50',
-          activeBg: 'bg-purple-600'
-        }
-      ]
-    },
-    {
-      title: 'SYSTEM',
-      items: [
-        {
-          name: 'Settings',
-          path: '/admin/settings',
-          icon: Gear,
-          iconColor: 'text-gray-600',
-          bgColor: 'bg-gray-50',
-          activeBg: 'bg-gray-600'
-        },
-        {
-          name: 'Logs',
-          path: '/admin/logs',
-          icon: FileText,
+          name: 'Select Dropdown',
+          path: '/admin/select',
+          icon: ListChecks,
           iconColor: 'text-indigo-600',
           bgColor: 'bg-indigo-50',
           activeBg: 'bg-indigo-600'
         },
         {
-          name: 'Help',
-          path: '/admin/help',
-          icon: Shield,
+          name: 'Toggle Switch',
+          path: '/admin/toggle',
+          icon: GitBranch,
+          iconColor: 'text-teal-600',
+          bgColor: 'bg-teal-50',
+          activeBg: 'bg-teal-600'
+        },
+        {
+          name: 'File Upload',
+          path: '/admin/upload',
+          icon: Folder,
+          iconColor: 'text-pink-600',
+          bgColor: 'bg-pink-50',
+          activeBg: 'bg-pink-600'
+        },
+        {
+          name: 'Date Picker',
+          path: '/admin/datepicker',
+          icon: CalendarCheck,
+          iconColor: 'text-cyan-600',
+          bgColor: 'bg-cyan-50',
+          activeBg: 'bg-cyan-600'
+        }
+      ]
+    },
+    {
+      title: 'LAYOUT & NAVIGATION',
+      items: [
+        {
+          name: 'Tables',
+          path: '/admin/tables',
+          icon: FileText,
+          iconColor: 'text-emerald-600',
+          bgColor: 'bg-emerald-50',
+          activeBg: 'bg-emerald-600'
+        },
+        {
+          name: 'Modal & Dialog',
+          path: '/admin/modal',
+          icon: ChatCircle,
+          iconColor: 'text-violet-600',
+          bgColor: 'bg-violet-50',
+          activeBg: 'bg-violet-600'
+        },
+        {
+          name: 'Charts',
+          path: '/admin/charts',
+          icon: Activity,
           iconColor: 'text-red-600',
           bgColor: 'bg-red-50',
           activeBg: 'bg-red-600'
