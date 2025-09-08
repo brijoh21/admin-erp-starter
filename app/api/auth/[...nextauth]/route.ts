@@ -6,16 +6,16 @@ const handler = NextAuth({
     CredentialsProvider({
       name: 'credentials',
       credentials: {
-        email: { label: 'Email', type: 'email' },
+        username: { label: 'Username', type: 'text' },
         password: { label: 'Password', type: 'password' }
       },
       async authorize(credentials) {
-        // Simple demo authentication - replace with your actual auth logic
-        if (credentials?.email === 'admin@startup.com' && credentials?.password === 'admin123') {
+        // Simple hardcoded authentication for design project
+        if (credentials?.username === 'admin' && credentials?.password === 'admin123') {
           return {
             id: '1',
-            email: 'admin@startup.com',
-            name: 'Admin User'
+            name: 'Admin User',
+            email: 'admin@example.com'
           }
         }
         return null

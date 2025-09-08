@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
-import { MagnifyingGlass, Funnel, Download, Plus, Eye, Pencil, Trash } from 'phosphor-react'
+import { useState, useMemo } from 'react'
+import { FiEye, FiEdit, FiTrash2 } from 'react-icons/fi'
+import Table from '@/components/common/Table'
 import DashboardHeader from '@/components/common/DashboardHeader'
-import DataTable from '@/components/admin/tables/DataTable'
+import { Badge } from '@/components/ui/Badge'
 
 // Sample product sales data
 const salesData = [
@@ -13,11 +14,13 @@ const salesData = [
     productRef: 'WP-THEME-001',
     productCode: 'PWT001',
     quantity: 5,
+    price: 59.00,
     vatCollected: 45.00,
     paymentMethod: 'stripe',
     totalAmount: 295.00,
     date: '2024-01-15',
-    customer: 'John Smith'
+    customer: 'John Smith',
+    customerEmail: 'john.smith@email.com'
   },
   {
     id: 'SALE-002',
@@ -25,11 +28,13 @@ const salesData = [
     productRef: 'RDT-002',
     productCode: 'RDT002',
     quantity: 3,
+    price: 59.00,
     vatCollected: 27.00,
     paymentMethod: 'bank',
     totalAmount: 177.00,
     date: '2024-01-14',
-    customer: 'Sarah Johnson'
+    customer: 'Sarah Johnson',
+    customerEmail: 'sarah.johnson@email.com'
   },
   {
     id: 'SALE-003',
@@ -37,11 +42,13 @@ const salesData = [
     productRef: 'MAK-003',
     productCode: 'MAK003',
     quantity: 2,
+    price: 59.00,
     vatCollected: 18.00,
     paymentMethod: 'cash',
     totalAmount: 118.00,
     date: '2024-01-13',
-    customer: 'Mike Wilson'
+    customer: 'Mike Wilson',
+    customerEmail: 'mike.wilson@email.com'
   },
   {
     id: 'SALE-004',
@@ -49,11 +56,13 @@ const salesData = [
     productRef: 'ECT-004',
     productCode: 'ECT004',
     quantity: 1,
+    price: 72.00,
     vatCollected: 12.00,
     paymentMethod: 'stripe',
     totalAmount: 72.00,
     date: '2024-01-12',
-    customer: 'Emily Davis'
+    customer: 'Emily Davis',
+    customerEmail: 'emily.davis@email.com'
   },
   {
     id: 'SALE-005',
@@ -61,11 +70,13 @@ const salesData = [
     productRef: 'LPB-005',
     productCode: 'LPB005',
     quantity: 4,
+    price: 59.00,
     vatCollected: 36.00,
     paymentMethod: 'bank',
     totalAmount: 236.00,
     date: '2024-01-11',
-    customer: 'David Brown'
+    customer: 'David Brown',
+    customerEmail: 'david.brown@email.com'
   },
   {
     id: 'SALE-006',
@@ -73,11 +84,13 @@ const salesData = [
     productRef: 'APT-006',
     productCode: 'APT006',
     quantity: 2,
+    price: 72.00,
     vatCollected: 24.00,
     paymentMethod: 'stripe',
     totalAmount: 144.00,
     date: '2024-01-10',
-    customer: 'Lisa Anderson'
+    customer: 'Lisa Anderson',
+    customerEmail: 'lisa.anderson@email.com'
   },
   {
     id: 'SALE-007',
@@ -85,11 +98,13 @@ const salesData = [
     productRef: 'PW-007',
     productCode: 'PW007',
     quantity: 1,
+    price: 59.00,
     vatCollected: 9.00,
     paymentMethod: 'cash',
     totalAmount: 59.00,
     date: '2024-01-09',
-    customer: 'Tom Miller'
+    customer: 'Tom Miller',
+    customerEmail: 'tom.miller@email.com'
   },
   {
     id: 'SALE-008',
@@ -97,11 +112,13 @@ const salesData = [
     productRef: 'BTP-008',
     productCode: 'BTP008',
     quantity: 3,
+    price: 43.67,
     vatCollected: 21.00,
     paymentMethod: 'bank',
     totalAmount: 131.00,
     date: '2024-01-08',
-    customer: 'Anna Garcia'
+    customer: 'Anna Garcia',
+    customerEmail: 'anna.garcia@email.com'
   },
   {
     id: 'SALE-009',
@@ -109,11 +126,13 @@ const salesData = [
     productRef: 'SD-009',
     productCode: 'SD009',
     quantity: 2,
+    price: 90.00,
     vatCollected: 30.00,
     paymentMethod: 'stripe',
     totalAmount: 180.00,
     date: '2024-01-07',
-    customer: 'Chris Taylor'
+    customer: 'Chris Taylor',
+    customerEmail: 'chris.taylor@email.com'
   },
   {
     id: 'SALE-010',
@@ -121,11 +140,13 @@ const salesData = [
     productRef: 'MAT-010',
     productCode: 'MAT010',
     quantity: 1,
+    price: 95.00,
     vatCollected: 15.00,
     paymentMethod: 'bank',
     totalAmount: 95.00,
     date: '2024-01-06',
-    customer: 'Rachel White'
+    customer: 'Rachel White',
+    customerEmail: 'rachel.white@email.com'
   },
   {
     id: 'SALE-011',
@@ -133,11 +154,13 @@ const salesData = [
     productRef: 'ELP-011',
     productCode: 'ELP011',
     quantity: 3,
+    price: 67.67,
     vatCollected: 33.00,
     paymentMethod: 'stripe',
     totalAmount: 203.00,
     date: '2024-01-05',
-    customer: 'Mark Thompson'
+    customer: 'Mark Thompson',
+    customerEmail: 'mark.thompson@email.com'
   },
   {
     id: 'SALE-012',
@@ -145,11 +168,13 @@ const salesData = [
     productRef: 'RW-012',
     productCode: 'RW012',
     quantity: 1,
+    price: 36.00,
     vatCollected: 6.00,
     paymentMethod: 'cash',
     totalAmount: 36.00,
     date: '2024-01-04',
-    customer: 'Jennifer Lee'
+    customer: 'Jennifer Lee',
+    customerEmail: 'jennifer.lee@email.com'
   },
   {
     id: 'SALE-013',
@@ -157,11 +182,13 @@ const salesData = [
     productRef: 'FAU-013',
     productCode: 'FAU013',
     quantity: 2,
+    price: 59.00,
     vatCollected: 18.00,
     paymentMethod: 'bank',
     totalAmount: 118.00,
     date: '2024-01-03',
-    customer: 'Kevin Martinez'
+    customer: 'Kevin Martinez',
+    customerEmail: 'kevin.martinez@email.com'
   },
   {
     id: 'SALE-014',
@@ -169,11 +196,13 @@ const salesData = [
     productRef: 'RET-014',
     productCode: 'RET014',
     quantity: 1,
+    price: 72.00,
     vatCollected: 12.00,
     paymentMethod: 'stripe',
     totalAmount: 72.00,
     date: '2024-01-02',
-    customer: 'Amanda Clark'
+    customer: 'Amanda Clark',
+    customerEmail: 'amanda.clark@email.com'
   },
   {
     id: 'SALE-015',
@@ -181,191 +210,281 @@ const salesData = [
     productRef: 'CW-015',
     productCode: 'CW015',
     quantity: 4,
+    price: 72.00,
     vatCollected: 48.00,
     paymentMethod: 'bank',
     totalAmount: 288.00,
     date: '2024-01-01',
-    customer: 'Robert Lewis'
+    customer: 'Robert Lewis',
+    customerEmail: 'robert.lewis@email.com'
   }
 ]
 
+// TypeScript interface for sales data
+interface SaleData {
+  id: string
+  productName: string
+  productRef: string
+  productCode: string
+  quantity: number
+  price: number
+  vatCollected: number
+  paymentMethod: string
+  totalAmount: number
+  date: string
+  customer: string
+  customerEmail: string
+}
+
 export default function TablesPage() {
   const [searchTerm, setSearchTerm] = useState('')
-  const [filterMethod, setFilterMethod] = useState('all')
-  const [filteredData, setFilteredData] = useState(salesData)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [itemsPerPage, setItemsPerPage] = useState(10)
 
-  const handleSearch = (term: string) => {
-    setSearchTerm(term)
-    let filtered = salesData
+  // Filter data based on search term
+  const filteredData = useMemo(() => {
+    if (!searchTerm) return salesData
+    return salesData.filter(item =>
+      item.productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.productRef.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.paymentMethod.toLowerCase().includes(searchTerm.toLowerCase())
+    )
+  }, [searchTerm])
 
-    if (term) {
-      filtered = filtered.filter(item =>
-        item.productName.toLowerCase().includes(term.toLowerCase()) ||
-        item.productRef.toLowerCase().includes(term.toLowerCase()) ||
-        item.customer.toLowerCase().includes(term.toLowerCase())
-      )
-    }
+  // Paginated data
+  const paginatedData = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage
+    return filteredData.slice(startIndex, startIndex + itemsPerPage)
+  }, [filteredData, currentPage, itemsPerPage])
 
-    if (filterMethod !== 'all') {
-      filtered = filtered.filter(item => item.paymentMethod === filterMethod)
-    }
-
-    setFilteredData(filtered)
+  // Helper function to get initials from customer name
+  const getInitials = (name: string) => {
+    return name
+      .split(' ')
+      .map(word => word.charAt(0).toUpperCase())
+      .join('')
+      .slice(0, 2)
   }
 
-  const handleFilter = (method: string) => {
-    setFilterMethod(method)
-    let filtered = salesData
-
-    if (searchTerm) {
-      filtered = filtered.filter(item =>
-        item.productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.productRef.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.customer.toLowerCase().includes(searchTerm.toLowerCase())
-      )
+  // Helper function to get avatar color based on name
+  const getAvatarColor = (name: string) => {
+    const colors = [
+      'bg-blue-500',
+      'bg-green-500', 
+      'bg-purple-500',
+      'bg-red-500',
+      'bg-yellow-500',
+      'bg-indigo-500',
+      'bg-pink-500',
+      'bg-teal-500',
+      'bg-orange-500',
+      'bg-cyan-500'
+    ]
+    
+    // Generate a consistent color based on the name
+    let hash = 0
+    for (let i = 0; i < name.length; i++) {
+      hash = name.charCodeAt(i) + ((hash << 5) - hash)
     }
-
-    if (method !== 'all') {
-      filtered = filtered.filter(item => item.paymentMethod === method)
-    }
-
-    setFilteredData(filtered)
+    
+    return colors[Math.abs(hash) % colors.length]
   }
 
-  const handleExport = () => {
-    // Export functionality would go here
-    console.log('Exporting data...')
+  // Helper function to format date
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString)
+    const options: Intl.DateTimeFormatOptions = {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    }
+    
+    const formatted = date.toLocaleDateString('en-GB', options)
+    
+    // Add ordinal suffix to day
+    const day = date.getDate()
+    const suffix = day === 1 || day === 21 || day === 31 ? 'st' :
+                   day === 2 || day === 22 ? 'nd' :
+                   day === 3 || day === 23 ? 'rd' : 'th'
+    
+    return formatted.replace(/\b(\d{1,2})\b/, `$1${suffix}`)
+  }
+
+  // Table columns configuration
+  const columns = useMemo(() => [
+    {
+      accessor: 'productName' as keyof SaleData,
+      header: 'Product',
+      cell: (item: SaleData) => (
+        <div className="flex flex-col">
+          <span className="font-medium text-sm text-gray-900">{item.productName}</span>
+          <span className="text-xs text-gray-700">{item.productRef}</span>
+        </div>
+      ),
+      sortable: true
+    },
+    {
+      accessor: 'customer' as keyof SaleData,
+      header: 'Customer',
+      cell: (item: SaleData) => (
+        <div className="flex items-center space-x-3">
+          <div className={`w-10 h-10 ${getAvatarColor(item.customer)} rounded-full flex items-center justify-center text-white text-xs font-medium`}>
+            {getInitials(item.customer)}
+          </div>
+          <div className="flex flex-col">
+            <span className="font-medium text-sm text-gray-900">{item.customer}</span>
+            <span className="text-xs text-gray-700">{item.customerEmail}</span>
+          </div>
+        </div>
+      ),
+      sortable: true
+    },
+    {
+      accessor: 'quantity' as keyof SaleData,
+      header: 'Qty',
+      cell: (item: SaleData) => (
+        <span className="text-center text-sm text-gray-900">{item.quantity}</span>
+      ),
+      sortable: true
+    },
+    {
+      accessor: 'price' as keyof SaleData,
+      header: 'Price',
+      cell: (item: SaleData) => (
+        <span className="font-medium text-sm text-gray-900">${item.price?.toFixed(2) || '0.00'}</span>
+      ),
+      sortable: true
+    },
+    {
+      accessor: 'vatCollected' as keyof SaleData,
+      header: 'VAT',
+      cell: (item: SaleData) => (
+        <span className="text-right text-sm text-gray-900">${item.vatCollected.toFixed(2)}</span>
+      ),
+      sortable: true
+    },
+    {
+      accessor: 'totalAmount' as keyof SaleData,
+      header: 'Total',
+      cell: (item: SaleData) => (
+        <span className="font-semibold text-sm text-gray-900">${item.totalAmount.toFixed(2)}</span>
+      ),
+      sortable: true
+    },
+    {
+      accessor: 'date' as keyof SaleData,
+      header: 'Date',
+      cell: (item: SaleData) => (
+        <span className="text-xs text-gray-900">{formatDate(item.date)}</span>
+      ),
+      sortable: true
+    },
+    {
+      accessor: 'paymentMethod' as keyof SaleData,
+      header: 'Payment',
+      cell: (item: SaleData) => (
+        <Badge 
+          variant={
+            item.paymentMethod === 'stripe' ? 'blue' :
+            item.paymentMethod === 'bank' ? 'success' :
+            'warning'
+          }
+        >
+          {item.paymentMethod.charAt(0).toUpperCase() + item.paymentMethod.slice(1)}
+        </Badge>
+      ),
+      sortable: true
+    }
+  ], [])
+
+  // Row actions
+  const actions = useMemo(() => [
+    {
+      icon: <FiEye size={16} className="hover:scale-110 transition-transform" />,
+      label: 'View',
+      onClick: (row: SaleData) => {
+        console.log('View sale:', row.id)
+      },
+      color: 'text-blue-600 hover:text-blue-700'
+    },
+    {
+      icon: <FiEdit size={16} className="hover:scale-110 transition-transform" />,
+      label: 'Edit',
+      onClick: (row: SaleData) => {
+        console.log('Edit sale:', row.id)
+      },
+      color: 'text-green-600 hover:text-green-700'
+    },
+    {
+      icon: <FiTrash2 size={16} className="hover:scale-110 transition-transform" />,
+      label: 'Delete',
+      onClick: (row: SaleData) => {
+        console.log('Delete sale:', row.id)
+      },
+      color: 'text-red-600 hover:text-red-700'
+    }
+  ], [])
+
+  // Pagination configuration
+  const pagination = {
+    currentPage,
+    totalPages: Math.ceil(filteredData.length / itemsPerPage),
+    totalItems: filteredData.length,
+    itemsPerPage,
+    onPageChange: setCurrentPage
+  }
+
+  const handleSearch = (query: string) => {
+    setSearchTerm(query)
+    setCurrentPage(1) // Reset to first page when searching
   }
 
   const handleAddNew = () => {
-    // Add new sale functionality would go here
     console.log('Adding new sale...')
   }
 
+  const handleExportExcel = () => {
+    console.log('Exporting to Excel...')
+  }
+
+  const handleExportCSV = () => {
+    console.log('Exporting to CSV...')
+  }
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      <DashboardHeader
-        title="Sales Data Tables"
-        subtitle="Manage and view all product sales transactions"
-      />
-
-      <div className="p-8">
-        {/* Header Actions */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-          <div className="flex flex-col sm:flex-row gap-4 flex-1">
-            {/* Search */}
-            <div className="relative">
-              <MagnifyingGlass 
-                size={20} 
-                className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" 
-              />
-              <input
-                type="text"
-                placeholder="Search products, references, or customers..."
-                value={searchTerm}
-                onChange={(e) => handleSearch(e.target.value)}
-                className="pl-10 pr-4 py-2 w-full sm:w-80 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
-
-            {/* Filter */}
-            <div className="relative">
-              <Funnel size={20} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-              <select
-                value={filterMethod}
-                onChange={(e) => handleFilter(e.target.value)}
-                className="pl-10 pr-8 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white"
-              >
-                <option value="all">All Payment Methods</option>
-                <option value="stripe">Stripe</option>
-                <option value="bank">Bank Transfer</option>
-                <option value="cash">Cash</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex gap-3">
-            <button
-              onClick={handleExport}
-              className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-            >
-              <Download size={16} />
-              Export
-            </button>
-            <button
-              onClick={handleAddNew}
-              className="flex items-center gap-2 px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              <Plus size={16} />
-              Add Sale
-            </button>
-          </div>
-        </div>
-
-        {/* Data Table */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-          <DataTable data={filteredData} />
-        </div>
-
-        {/* Summary Stats */}
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-4 gap-6">
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">Total Sales</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {filteredData.length}
-                </p>
-              </div>
-              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                <span className="text-green-600 font-bold text-lg">₿</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">Total Revenue</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  ${filteredData.reduce((sum, item) => sum + item.totalAmount, 0).toFixed(2)}
-                </p>
-              </div>
-              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                <span className="text-blue-600 font-bold text-lg">$</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">VAT Collected</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  ${filteredData.reduce((sum, item) => sum + item.vatCollected, 0).toFixed(2)}
-                </p>
-              </div>
-              <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                <span className="text-purple-600 font-bold text-lg">%</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">Avg. Order</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  ${filteredData.length > 0 ? (filteredData.reduce((sum, item) => sum + item.totalAmount, 0) / filteredData.length).toFixed(2) : '0.00'}
-                </p>
-              </div>
-              <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
-                <span className="text-orange-600 font-bold text-lg">📊</span>
-              </div>
-            </div>
-          </div>
-        </div>
+    <div className="min-h-screen flex flex-col bg-gray-50">
+      {/* Sticky Dashboard Header */}
+      <div className="sticky top-0 z-40 bg-white shadow-sm">
+        <DashboardHeader 
+          title="Sales Data" 
+          subtitle="Manage your product sales and transactions" 
+        />
+      </div>
+      
+      {/* Main Table Container */}
+      <div className="flex-1 flex flex-col relative overflow-hidden">
+        <Table<SaleData>
+          columns={columns}
+          data={paginatedData}
+          searchPlaceholder="Search products, references, or customers..."
+          searchValue={searchTerm}
+          onSearch={handleSearch}
+          addButtonLabel="Add Sale"
+          onAdd={handleAddNew}
+          onExportExcel={handleExportExcel}
+          onExportCSV={handleExportCSV}
+          pagination={pagination}
+          actions={actions}
+          showRowSelector={true}
+          showSerialNumber={true}
+          rowIdAccessor="id"
+          itemsPerPageOptions={[10, 25, 50, 100]}
+          onItemsPerPageChange={setItemsPerPage}
+          showItemsPerPageFilter={true}
+          className="h-full"
+        />
       </div>
     </div>
   )
