@@ -1,8 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { X } from 'lucide-react'
-import { ModernInput, ModernButton } from '@/components/ui/modern-input'
+import BaseSidebar from '@/components/admin/shared/BaseSidebar'
+import { ModernInput } from '@/components/ui/modern-input'
+import { CustomCheckbox } from '@/components/ui/custom-checkbox'
 
 interface Category {
   id: string
@@ -101,139 +102,81 @@ export default function AddCategorySidebar({ isOpen, onClose, category }: AddCat
     }
   }
 
-  const handleClose = () => {
-    setFormData({
-      name: '',
-      description: '',
-      color: 'blue',
-      is_active: true
-    })
-    setError('')
-    onClose()
-  }
-
-  if (!isOpen) return null
-
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden">
-      <div className="absolute inset-0 bg-black/20 backdrop-blur-sm" onClick={handleClose} />
-      
-      <div className="fixed right-0 top-0 h-full w-full max-w-md bg-white shadow-xl">
-        <div className="flex h-full flex-col">
-          {/* Header */}
-          <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900">
-                {category ? 'Edit Category' : 'Add New Category'}
-              </h2>
-              <p className="text-sm text-gray-600">
-                {category ? 'Update category information' : 'Create a new product category'}
-              </p>
-            </div>
-            <button
-              onClick={handleClose}
-              className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
-            >
-              <X className="h-5 w-5" />
-            </button>
+    <BaseSidebar
+      isOpen={isOpen}
+      onClose={onClose}
+      title={category ? 'Edit Category' : 'Add New Category'}
+      subtitle={category ? 'Update category information' : 'Create a new product category'}
+      onSubmit={handleSubmit}
+      isSubmitting={isSubmitting}
+      submitLabel={category ? 'Update Category' : 'Create Category'}
+      className="w-[600px]"
+    >
+      <div className="space-y-6">
+        {error && (
+          <div className="rounded-lg bg-red-50 border border-red-200 p-4">
+            <p className="text-sm text-red-800">{error}</p>
           </div>
+        )}
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="flex flex-1 flex-col">
-            <div className="flex-1 overflow-y-auto px-6 py-4 space-y-6">
-              {error && (
-                <div className="rounded-lg bg-red-50 border border-red-200 p-4">
-                  <p className="text-sm text-red-800">{error}</p>
-                </div>
-              )}
+        <ModernInput
+          label="Category Name"
+          type="text"
+          value={formData.name}
+          onChange={(value) => setFormData(prev => ({ ...prev, name: value }))}
+          placeholder="Enter category name"
+          required
+        />
 
-              <ModernInput
-                label="Category Name"
-                type="text"
-                value={formData.name}
-                onChange={(value) => setFormData(prev => ({ ...prev, name: value }))}
-                placeholder="Enter category name"
-                required
-              />
+        <ModernInput
+          label="Description"
+          type="textarea"
+          value={formData.description}
+          onChange={(value) => setFormData(prev => ({ ...prev, description: value }))}
+          placeholder="Enter category description (optional)"
+          rows={3}
+        />
 
-              <ModernInput
-                label="Description"
-                type="textarea"
-                value={formData.description}
-                onChange={(value) => setFormData(prev => ({ ...prev, description: value }))}
-                placeholder="Enter category description (optional)"
-                rows={3}
-              />
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-3">
+            Category Color
+          </label>
+          <div className="grid grid-cols-4 gap-3">
+            {COLOR_OPTIONS.map((colorOption) => (
+              <button
+                key={colorOption.value}
+                type="button"
+                onClick={() => setFormData(prev => ({ ...prev, color: colorOption.value }))}
+                className={`relative flex flex-col items-center p-3 rounded-lg border-2 transition-all ${
+                  formData.color === colorOption.value
+                    ? 'border-gray-900 bg-gray-50'
+                    : 'border-gray-200 hover:border-gray-300'
+                }`}
+              >
+                <div className={`w-6 h-6 rounded-full ${colorOption.color} mb-1`} />
+                <span className="text-xs text-gray-600">{colorOption.label}</span>
+                {formData.color === colorOption.value && (
+                  <div className="absolute top-1 right-1 w-3 h-3 bg-gray-900 rounded-full" />
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">
-                  Category Color
-                </label>
-                <div className="grid grid-cols-4 gap-3">
-                  {COLOR_OPTIONS.map((colorOption) => (
-                    <button
-                      key={colorOption.value}
-                      type="button"
-                      onClick={() => setFormData(prev => ({ ...prev, color: colorOption.value }))}
-                      className={`relative flex flex-col items-center p-3 rounded-lg border-2 transition-all ${
-                        formData.color === colorOption.value
-                          ? 'border-gray-900 bg-gray-50'
-                          : 'border-gray-200 hover:border-gray-300'
-                      }`}
-                    >
-                      <div className={`w-6 h-6 rounded-full ${colorOption.color} mb-1`} />
-                      <span className="text-xs text-gray-600">{colorOption.label}</span>
-                      {formData.color === colorOption.value && (
-                        <div className="absolute top-1 right-1 w-3 h-3 bg-gray-900 rounded-full" />
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={formData.is_active}
-                    onChange={(e) => setFormData(prev => ({ ...prev, is_active: e.target.checked }))}
-                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                  />
-                  <span className="text-sm font-medium text-gray-700">Active Category</span>
-                </label>
-                <p className="text-xs text-gray-500 mt-1">
-                  Inactive categories won't be available for selection
-                </p>
-              </div>
-            </div>
-
-            {/* Footer */}
-            <div className="border-t border-gray-200 px-6 py-4">
-              <div className="flex gap-3">
-                <ModernButton
-                  type="button"
-                  variant="outline"
-                  size="md"
-                  onClick={handleClose}
-                  className="flex-1"
-                  disabled={isSubmitting}
-                >
-                  Cancel
-                </ModernButton>
-                <ModernButton
-                  type="submit"
-                  variant="primary"
-                  size="md"
-                  loading={isSubmitting}
-                  className="flex-1"
-                >
-                  {category ? 'Update Category' : 'Create Category'}
-                </ModernButton>
-              </div>
-            </div>
-          </form>
+        <div>
+          <label className="flex items-center gap-3">
+            <CustomCheckbox
+              checked={formData.is_active}
+              onChange={(checked) => setFormData(prev => ({ ...prev, is_active: checked }))}
+            />
+            <span className="text-sm font-medium text-gray-700">Active Category</span>
+          </label>
+          <p className="text-xs text-gray-500 mt-1">
+            Inactive categories won't be available for selection
+          </p>
         </div>
       </div>
-    </div>
+    </BaseSidebar>
   )
 }

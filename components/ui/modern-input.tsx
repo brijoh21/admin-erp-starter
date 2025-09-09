@@ -10,7 +10,7 @@ interface SelectOption {
 
 interface ModernInputProps {
   label: string;
-  type?: 'text' | 'email' | 'tel' | 'password' | 'number' | 'url';
+  type?: 'text' | 'email' | 'tel' | 'password' | 'number' | 'url' | 'date';
   value?: string;
   onChange: (value: string) => void;
   placeholder?: string;
@@ -53,9 +53,9 @@ export function ModernInput({
   const safeValue = value ?? '';
   const hasValue = safeValue.length > 0;
   const hasPlaceholder = Boolean(placeholder);
-  const shouldFloat = focused || hasValue || hasPlaceholder;
-  const inputType = type === 'password' && showPassword ? 'text' : type;
   const isSelectMode = Boolean(options);
+  const shouldFloat = focused || hasValue || hasPlaceholder || isSelectMode || type === 'date';
+  const inputType = type === 'password' && showPassword ? 'text' : type;
   
   // Filter options based on search term
   const filteredOptions = options?.filter(option =>
@@ -97,10 +97,7 @@ export function ModernInput({
   };
   
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (isSelectMode && searchable) {
-      setSearchTerm(e.target.value);
-      setIsOpen(true);
-    } else if (!isSelectMode) {
+    if (!isSelectMode) {
       onChange(e.target.value);
     }
   };
@@ -129,16 +126,16 @@ export function ModernInput({
       <input
         ref={inputRef}
         type={isSelectMode ? 'text' : inputType}
-        value={isSelectMode ? (isOpen && searchable ? searchTerm : displayValue) : safeValue}
+        value={isSelectMode ? displayValue : safeValue}
         onChange={handleInputChange}
         onClick={handleInputClick}
         onFocus={() => setFocused(true)}
         onBlur={() => !isSelectMode && setFocused(false)}
         onKeyDown={handleKeyDown}
-        placeholder={hasPlaceholder && !hasValue ? placeholder : ''}
+        placeholder={isSelectMode ? (displayValue || placeholder || 'Select an option') : (type === 'date' ? '' : (hasPlaceholder && !hasValue ? placeholder : ''))}
         required={required}
         disabled={disabled}
-        readOnly={isSelectMode && !searchable}
+        readOnly={isSelectMode}
         className={`
           w-full px-4 text-sm text-gray-900 caret-green-600 bg-white/50 border rounded-lg transition-all duration-300 h-12
           focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 focus:shadow-lg focus:shadow-green-500/10
@@ -209,27 +206,43 @@ export function ModernInput({
       
       {/* Dropdown menu */}
       {isSelectMode && isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto">
-          {filteredOptions.length > 0 ? (
-            filteredOptions.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => handleSelectOption(option)}
-                className={`
-                  w-full px-4 py-3 text-left text-sm hover:bg-green-50 transition-colors
-                  ${option.value === safeValue ? 'bg-green-100 text-green-700' : 'text-gray-700'}
-                  first:rounded-t-lg last:rounded-b-lg
-                `}
-              >
-                {option.label}
-              </button>
-            ))
-          ) : (
-            <div className="px-4 py-3 text-sm text-gray-500">
-              No options found
+        <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-60 overflow-hidden">
+          {/* Search bar inside dropdown */}
+          {searchable && (
+            <div className="p-3 border-b border-gray-200">
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search options..."
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                onClick={(e) => e.stopPropagation()}
+              />
             </div>
           )}
+          
+          {/* Options list */}
+          <div className="max-h-48 overflow-y-auto">
+            {filteredOptions.length > 0 ? (
+              filteredOptions.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => handleSelectOption(option)}
+                  className={`
+                    w-full px-4 py-3 text-left text-sm hover:bg-green-50 transition-colors
+                    ${option.value === safeValue ? 'bg-green-100 text-green-700' : 'text-gray-700'}
+                  `}
+                >
+                  {option.label}
+                </button>
+              ))
+            ) : (
+              <div className="px-4 py-3 text-sm text-gray-500">
+                {searchTerm ? 'No results found' : 'No options available'}
+              </div>
+            )}
+          </div>
         </div>
       )}
       

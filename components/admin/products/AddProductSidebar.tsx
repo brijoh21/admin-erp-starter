@@ -1,8 +1,9 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import { X } from 'lucide-react'
-import { ModernInput, ModernButton } from '@/components/ui/modern-input'
+import BaseSidebar from '@/components/admin/shared/BaseSidebar'
+import { ModernInput } from '@/components/ui/modern-input'
+import { CustomCheckbox } from '@/components/ui/custom-checkbox'
 
 interface Category {
   id: string
@@ -10,14 +11,30 @@ interface Category {
   color: string
 }
 
+interface Product {
+  id: string
+  name: string
+  sku: string
+  description: string | null
+  price: number
+  cost_price: number
+  stock_quantity: number
+  min_stock_level: number
+  expiry_date: string | null
+  category: string
+  supplier: string | null
+  is_active: boolean
+  created_at: string
+}
+
 interface AddProductSidebarProps {
   isOpen: boolean
   onClose: () => void
   onProductAdded: () => void
+  product?: Product | null
 }
 
-
-export default function AddProductSidebar({ isOpen, onClose, onProductAdded }: AddProductSidebarProps) {
+export default function AddProductSidebar({ isOpen, onClose, onProductAdded, product }: AddProductSidebarProps) {
   const [formData, setFormData] = useState({
     name: '',
     sku: '',
@@ -41,6 +58,39 @@ export default function AddProductSidebar({ isOpen, onClose, onProductAdded }: A
     }
   }, [isOpen])
 
+  useEffect(() => {
+    if (product) {
+      setFormData({
+        name: product.name,
+        sku: product.sku,
+        description: product.description || '',
+        price: product.price.toString(),
+        cost_price: product.cost_price.toString(),
+        stock_quantity: product.stock_quantity.toString(),
+        min_stock_level: product.min_stock_level.toString(),
+        expiry_date: product.expiry_date || '',
+        category: product.category,
+        supplier: product.supplier || '',
+        is_active: product.is_active
+      })
+    } else {
+      setFormData({
+        name: '',
+        sku: '',
+        description: '',
+        price: '',
+        cost_price: '',
+        stock_quantity: '',
+        min_stock_level: '',
+        expiry_date: '',
+        category: '',
+        supplier: '',
+        is_active: true
+      })
+    }
+    setError('')
+  }, [product, isOpen])
+
   const fetchCategories = async () => {
     try {
       const response = await fetch('/api/admin/categories', {
@@ -57,303 +107,201 @@ export default function AddProductSidebar({ isOpen, onClose, onProductAdded }: A
       console.error('Error fetching categories:', error)
     }
   }
-  
-  const [loading, setLoading] = useState(false)
-  const [errors, setErrors] = useState<Record<string, string>>({})
-
-  const handleInputChange = (field: string, value: string | boolean) => {
-    setFormData(prev => ({ ...prev, [field]: value }))
-    
-    // Clear error when user starts typing
-    if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: '' }))
-    }
-  }
 
   const generateSku = (name: string) => {
-    return name
-      .toUpperCase()
-      .replace(/[^A-Z0-9\s]/g, '')
-      .replace(/\s+/g, '')
-      .substring(0, 8)
-      + Math.random().toString(36).substring(2, 6).toUpperCase()
+    const prefix = name.substring(0, 3).toUpperCase()
+    const timestamp = Date.now().toString().slice(-4)
+    return `${prefix}-${timestamp}`
   }
 
-  const handleNameChange = (value: string) => {
-    setFormData(prev => ({
-      ...prev,
-      name: value,
-      sku: prev.sku || generateSku(value)
-    }))
-  }
-
-
-  const validateForm = () => {
-    const newErrors: Record<string, string> = {}
-
-    if (!formData.name.trim()) {
-      newErrors.name = 'Product name is required'
+  const handleNameChange = (name: string) => {
+    setFormData(prev => ({ ...prev, name }))
+    
+    if (name && !product) {
+      const generatedSku = generateSku(name)
+      setFormData(prev => ({ ...prev, sku: generatedSku }))
     }
-
-    if (!formData.sku.trim()) {
-      newErrors.sku = 'SKU is required'
-    }
-
-    if (!formData.category.trim()) {
-      newErrors.category = 'Category is required'
-    }
-
-    if (!formData.price || parseFloat(formData.price) <= 0) {
-      newErrors.price = 'Valid price is required'
-    }
-
-    if (!formData.cost_price || parseFloat(formData.cost_price) <= 0) {
-      newErrors.cost_price = 'Valid cost price is required'
-    }
-
-    if (parseFloat(formData.cost_price) > parseFloat(formData.price)) {
-      newErrors.cost_price = 'Cost price cannot be higher than selling price'
-    }
-
-    if (!formData.stock_quantity || parseInt(formData.stock_quantity) < 0) {
-      newErrors.stock_quantity = 'Valid stock quantity is required'
-    }
-
-    if (!formData.min_stock_level || parseInt(formData.min_stock_level) < 0) {
-      newErrors.min_stock_level = 'Valid minimum stock level is required'
-    }
-
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
-    if (!validateForm()) {
-      return
-    }
+    setIsSubmitting(true)
+    setError('')
 
-    setLoading(true)
     try {
-      const response = await fetch('/api/admin/products', {
-        method: 'POST',
+      const url = product 
+        ? `/api/admin/products/${product.id}`
+        : '/api/admin/products'
+      
+      const method = product ? 'PUT' : 'POST'
+      
+      const response = await fetch(url, {
+        method,
         headers: {
           'Content-Type': 'application/json',
         },
         credentials: 'include',
-        body: JSON.stringify(formData)
+        body: JSON.stringify({
+          ...formData,
+          price: parseFloat(formData.price) || 0,
+          cost_price: parseFloat(formData.cost_price) || 0,
+          stock_quantity: parseInt(formData.stock_quantity) || 0,
+          min_stock_level: parseInt(formData.min_stock_level) || 0,
+          expiry_date: formData.expiry_date || null
+        })
       })
-      
+
       if (!response.ok) {
-        throw new Error('Failed to create product')
+        throw new Error('Failed to save product')
       }
-      
+
       const data = await response.json()
       
       if (data.success) {
-        // Reset form
-        setFormData({
-          name: '',
-          slug: '',
-          doc_url: '',
-          repo_provider: 'github',
-          repo_slug: '',
-          repo_branch: 'main',
-          is_active: true
-        })
-        setGithubInfo(null)
-        setErrors({})
-        
         onProductAdded()
-        onClose()
       } else {
-        throw new Error(data.error || 'Failed to create product')
+        throw new Error(data.error || 'Failed to save product')
       }
-      
     } catch (error) {
-      console.error('Error creating product:', error)
-      alert('Failed to create product. Please try again.')
+      console.error('Error saving product:', error)
+      setError(error instanceof Error ? error.message : 'Failed to save product')
     } finally {
-      setLoading(false)
+      setIsSubmitting(false)
     }
   }
 
-  if (!isOpen) return null
-
   return (
-    <>
-      <div 
-        className="fixed inset-0 bg-black/30 backdrop-blur-sm transition-opacity z-40"
-        onClick={onClose}
-      />
-
-      <div className="fixed right-0 top-0 h-screen bg-white shadow-2xl w-[480px] transform transition-transform duration-300 ease-in-out z-50">
-        <form onSubmit={handleSubmit} className="h-full flex flex-col">
-          {/* Header with light grey background */}
-          <div className="bg-gray-50 px-6 py-5 border-b border-gray-200">
-            <div className="flex justify-between items-center">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                  <Package className="h-5 w-5 text-green-600" />
-                </div>
-                <div>
-                  <h2 className="text-xl font-semibold text-gray-900">Add New Product</h2>
-                  <p className="text-sm text-gray-500">Create a new product for your platform</p>
-                </div>
-              </div>
-              <button 
-                type="button"
-                className="text-gray-400 hover:text-gray-600 p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                onClick={onClose}
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+    <BaseSidebar
+      isOpen={isOpen}
+      onClose={onClose}
+      title={product ? 'Edit Product' : 'Add New Product'}
+      subtitle={product ? 'Update product information' : 'Create a new product for your inventory'}
+      onSubmit={handleSubmit}
+      isSubmitting={isSubmitting}
+      submitLabel={product ? 'Update Product' : 'Create Product'}
+      className="w-[600px]"
+    >
+      <div className="space-y-6">
+        {error && (
+          <div className="rounded-lg bg-red-50 border border-red-200 p-4">
+            <p className="text-sm text-red-800">{error}</p>
           </div>
+        )}
 
-          {/* Content */}
-          <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
-            {/* Product Name */}
-            <div>
-              <ModernInput
-                label="Product Name"
-                value={formData.name}
-                onChange={(value) => handleNameChange(value)}
-                placeholder="e.g., QR Menu SaaS"
-                required
-                error={errors.name}
-              />
-            </div>
+        <ModernInput
+          label="Product Name"
+          type="text"
+          value={formData.name}
+          onChange={handleNameChange}
+          placeholder="Enter product name"
+          required
+        />
 
-            {/* Product Slug */}
-            <div>
-              <ModernInput
-                label="Product Slug"
-                value={formData.slug}
-                onChange={(value) => handleInputChange('slug', value)}
-                placeholder="e.g., qr-menu-saas"
-                required
-                error={errors.slug}
-                infoText="URL-friendly identifier for your product"
-              />
-            </div>
+        <ModernInput
+          label="SKU"
+          type="text"
+          value={formData.sku}
+          onChange={(value) => setFormData(prev => ({ ...prev, sku: value }))}
+          placeholder="Product SKU"
+          required
+        />
 
-            {/* Documentation URL */}
-            <div>
-              <ModernInput
-                label="Documentation URL"
-                value={formData.doc_url}
-                onChange={(value) => handleInputChange('doc_url', value)}
-                placeholder="https://docs.example.com/your-product"
-                type="url"
-                infoText="Link to your product documentation"
-              />
-            </div>
+        <ModernInput
+          label="Description"
+          type="textarea"
+          value={formData.description}
+          onChange={(value) => setFormData(prev => ({ ...prev, description: value }))}
+          placeholder="Product description (optional)"
+          rows={3}
+        />
 
-            {/* Repository Provider */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Repository Provider
-              </label>
-              <select
-                value={formData.repo_provider}
-                onChange={(e) => handleInputChange('repo_provider', e.target.value)}
-                className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200"
-              >
-                <option value="github">GitHub</option>
-                <option value="gitlab">GitLab</option>
-              </select>
-            </div>
+        <ModernInput
+          label="Category"
+          value={formData.category}
+          onChange={(value) => setFormData(prev => ({ ...prev, category: value }))}
+          placeholder="Select a category"
+          options={categories.map(category => ({
+            value: category.name,
+            label: category.name
+          }))}
+          searchable={true}
+          required
+        />
 
-            {/* Repository Slug */}
-            <div>
-              <ModernInput
-                label="Repository Slug"
-                value={formData.repo_slug}
-                onChange={(value) => {
-                  handleInputChange('repo_slug', value)
-                  if (formData.repo_provider === 'github') {
-                    validateGitHubRepo(value)
-                  }
-                }}
-                placeholder="username/repository-name"
-                required
-                error={errors.repo_slug}
-                infoText="GitHub repository in format 'owner/repo'"
-                icon={formData.repo_provider === 'github' ? <Github className="h-4 w-4" /> : undefined}
-              />
-              
-              {/* GitHub Validation */}
-              {formData.repo_provider === 'github' && formData.repo_slug && (
-                <div className="mt-2">
-                  {validatingRepo ? (
-                    <div className="flex items-center gap-2 text-sm text-gray-500">
-                      <div className="w-4 h-4 border-2 border-green-500 border-t-transparent rounded-full animate-spin" />
-                      Validating repository...
-                    </div>
-                  ) : githubInfo ? (
-                    <div className={`flex items-center gap-2 text-sm ${
-                      githubInfo.exists && githubInfo.isPublic ? 'text-green-600' : 'text-red-600'
-                    }`}>
-                      {githubInfo.exists && githubInfo.isPublic ? (
-                        <CheckCircle className="h-4 w-4" />
-                      ) : (
-                        <AlertCircle className="h-4 w-4" />
-                      )}
-                      {githubInfo.exists && githubInfo.isPublic ? (
-                        <span>Repository is valid and public</span>
-                      ) : (
-                        <span>Repository not found or not public</span>
-                      )}
-                    </div>
-                  ) : null}
-                </div>
-              )}
-            </div>
+        <div className="grid grid-cols-2 gap-4">
+          <ModernInput
+            label="Price"
+            type="number"
+            step="0.01"
+            min="0"
+            value={formData.price}
+            onChange={(value) => setFormData(prev => ({ ...prev, price: value }))}
+            placeholder="0.00"
+            required
+          />
 
-            {/* Repository Branch */}
-            <div>
-              <ModernInput
-                label="Repository Branch"
-                value={formData.repo_branch}
-                onChange={(value) => handleInputChange('repo_branch', value)}
-                placeholder="main"
-                required
-                infoText="Branch to use for installations"
-              />
-            </div>
+          <ModernInput
+            label="Cost Price"
+            type="number"
+            step="0.01"
+            min="0"
+            value={formData.cost_price}
+            onChange={(value) => setFormData(prev => ({ ...prev, cost_price: value }))}
+            placeholder="0.00"
+            required
+          />
+        </div>
 
-            {/* Active Status */}
-            <div className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                id="is_active"
-                checked={formData.is_active}
-                onChange={(e) => handleInputChange('is_active', e.target.checked)}
-                className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
-              />
-              <label htmlFor="is_active" className="text-sm font-medium text-gray-700">
-                Product is active
-              </label>
-            </div>
-          </div>
+        <div className="grid grid-cols-2 gap-4">
+          <ModernInput
+            label="Stock Quantity"
+            type="number"
+            min="0"
+            value={formData.stock_quantity}
+            onChange={(value) => setFormData(prev => ({ ...prev, stock_quantity: value }))}
+            placeholder="0"
+            required
+          />
 
-          {/* Sticky Footer */}
-          <div className="border-t border-gray-200 px-6 py-4 bg-white">
-            <div className="flex items-center justify-end gap-3">
-              <CancelButton onClick={onClose} />
-              <SaveButton 
-                type="submit"
-                disabled={loading}
-                loading={loading}
-              >
-                Create Product
-              </SaveButton>
-            </div>
-          </div>
-        </form>
+          <ModernInput
+            label="Min Stock Level"
+            type="number"
+            min="0"
+            value={formData.min_stock_level}
+            onChange={(value) => setFormData(prev => ({ ...prev, min_stock_level: value }))}
+            placeholder="0"
+            required
+          />
+        </div>
+
+        <ModernInput
+          label="Expiry Date"
+          type="date"
+          value={formData.expiry_date}
+          onChange={(value) => setFormData(prev => ({ ...prev, expiry_date: value }))}
+        />
+
+        <ModernInput
+          label="Supplier"
+          type="text"
+          value={formData.supplier}
+          onChange={(value) => setFormData(prev => ({ ...prev, supplier: value }))}
+          placeholder="Supplier name (optional)"
+        />
+
+        <div>
+          <label className="flex items-center gap-3">
+            <CustomCheckbox
+              checked={formData.is_active}
+              onChange={(checked) => setFormData(prev => ({ ...prev, is_active: checked }))}
+            />
+            <span className="text-sm font-medium text-gray-700">Active Product</span>
+          </label>
+          <p className="text-xs text-gray-500 mt-1">
+            Inactive products won't be available for sale
+          </p>
+        </div>
       </div>
-    </>
+    </BaseSidebar>
   )
 }

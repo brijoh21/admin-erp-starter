@@ -196,17 +196,17 @@ export default function ProductsTable({
             header: 'Category',
             cell: (product: Product) => {
               const getCategoryColor = (category: string) => {
-                const colorMap: Record<string, 'blue' | 'purple' | 'green' | 'orange' | 'red' | 'pink' | 'gray'> = {
+                const colorMap: Record<string, 'blue' | 'purple' | 'success' | 'orange' | 'error' | 'pink' | 'info' | 'warning' | 'gray'> = {
                   'Electronics': 'blue',
                   'Clothing': 'purple', 
-                  'Food & Beverages': 'green',
+                  'Food & Beverages': 'success',
                   'Books': 'orange',
-                  'Sports': 'red',
+                  'Sports': 'error',
                   'Home & Garden': 'pink',
                   'Health & Beauty': 'info',
                   'Toys': 'warning'
                 }
-                return colorMap[category] || 'gray'
+                return colorMap[category] || 'blue'
               }
               
               return (

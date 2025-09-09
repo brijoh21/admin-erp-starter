@@ -45,18 +45,20 @@ export default function CategoriesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="h-screen flex flex-col bg-white">
       <DashboardHeader 
         title="Product Categories"
         subtitle="Manage product categories and their properties"
       />
       
-      <CategoriesTable
-        onAddCategory={handleAddCategory}
-        onEditCategory={handleEditCategory}
-        onDeleteCategory={handleDeleteCategory}
-        onViewCategory={handleViewCategory}
-      />
+      <div className="flex-1 overflow-hidden">
+        <CategoriesTable
+          onAddCategory={handleAddCategory}
+          onEditCategory={handleEditCategory}
+          onDeleteCategory={handleDeleteCategory}
+          onViewCategory={handleViewCategory}
+        />
+      </div>
 
       <AddCategorySidebar
         isOpen={sidebarOpen}

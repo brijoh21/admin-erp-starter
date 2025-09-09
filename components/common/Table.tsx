@@ -783,8 +783,8 @@ export default function Table<T>({
       </div>
 
       {/* Table Container - Full height with internal scroll */}
-      <div className="flex-1 flex flex-col overflow-hidden w-full relative" style={{ minHeight: '400px' }}>
-        <div className="flex-1 overflow-auto w-full max-w-full" style={{ minHeight: '400px' }}>
+      <div className="flex-1 overflow-hidden w-full relative" style={{ minHeight: '400px' }}>
+        <div className="h-full overflow-auto w-full max-w-full pb-24" style={{ minHeight: '400px' }}>
           <table className="w-full table-auto" role="table">
             <thead className="sticky top-0 z-10 bg-white">
               <tr className="bg-gray-50 border-b border-gray-200">
@@ -883,7 +883,7 @@ export default function Table<T>({
         </div>
 
         {/* Sticky Bottom Pagination */}
-        <div className="flex-shrink-0 bg-white border-t border-gray-200 px-6 py-4 flex items-center justify-between shadow-lg mt-auto">
+        <div className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-6 py-4 flex items-center justify-between z-30 shadow-lg">
           <div className="text-sm text-gray-700 font-normal">
             {pagination ? (
               <>

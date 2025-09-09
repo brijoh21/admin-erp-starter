@@ -1,8 +1,10 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { X, Plus, Trash2 } from 'lucide-react'
-import { ModernInput, ModernButton } from '@/components/ui/modern-input'
+import { Plus, Trash2 } from 'lucide-react'
+import BaseSidebar from '@/components/admin/shared/BaseSidebar'
+import { ModernInput } from '@/components/ui/modern-input'
+import { CustomCheckbox } from '@/components/ui/custom-checkbox'
 
 interface Variant {
   id: string
@@ -208,57 +210,36 @@ export default function AddVariantSidebar({ isOpen, onClose, variant }: AddVaria
     onClose()
   }
 
-  if (!isOpen) return null
-
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden">
-      <div className="absolute inset-0 bg-black/20 backdrop-blur-sm" onClick={handleClose} />
-      
-      <div className="fixed right-0 top-0 h-full w-full max-w-md bg-white shadow-xl">
-        <div className="flex h-full flex-col">
-          <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900">
-                {variant ? 'Edit Variant' : 'Add New Variant'}
-              </h2>
-              <p className="text-sm text-gray-600">
-                {variant ? 'Update variant information' : 'Create a new product variant'}
-              </p>
-            </div>
-            <button
-              onClick={handleClose}
-              className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
-            >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
-
-          <form onSubmit={handleSubmit} className="flex flex-1 flex-col">
-            <div className="flex-1 overflow-y-auto px-6 py-4 space-y-6">
+    <BaseSidebar
+      isOpen={isOpen}
+      onClose={handleClose}
+      title={variant ? 'Edit Variant' : 'Add New Variant'}
+      subtitle={variant ? 'Update variant information' : 'Create a new product variant'}
+      onSubmit={handleSubmit}
+      isSubmitting={isSubmitting}
+      submitLabel={variant ? 'Update Variant' : 'Create Variant'}
+      className="w-[600px]"
+    >
+      <div className="space-y-6">
               {error && (
                 <div className="rounded-lg bg-red-50 border border-red-200 p-4">
                   <p className="text-sm text-red-800">{error}</p>
                 </div>
               )}
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Product
-                </label>
-                <select
-                  value={formData.product_id}
-                  onChange={(e) => handleProductChange(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  required
-                >
-                  <option value="">Select a product</option>
-                  {products.map(product => (
-                    <option key={product.id} value={product.id}>
-                      {product.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <ModernInput
+                label="Product"
+                value={formData.product_id}
+                onChange={handleProductChange}
+                placeholder="Select a product"
+                options={products.map(product => ({
+                  value: product.id,
+                  label: product.name
+                }))}
+                searchable={true}
+                required
+              />
 
               <ModernInput
                 label="Variant Name"
@@ -374,12 +355,10 @@ export default function AddVariantSidebar({ isOpen, onClose, variant }: AddVaria
               </div>
 
               <div>
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
+                <label className="flex items-center gap-3">
+                  <CustomCheckbox
                     checked={formData.is_active}
-                    onChange={(e) => setFormData(prev => ({ ...prev, is_active: e.target.checked }))}
-                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    onChange={(checked) => setFormData(prev => ({ ...prev, is_active: checked }))}
                   />
                   <span className="text-sm font-medium text-gray-700">Active Variant</span>
                 </label>
@@ -387,34 +366,7 @@ export default function AddVariantSidebar({ isOpen, onClose, variant }: AddVaria
                   Inactive variants won't be available for selection
                 </p>
               </div>
-            </div>
-
-            <div className="border-t border-gray-200 px-6 py-4">
-              <div className="flex gap-3">
-                <ModernButton
-                  type="button"
-                  variant="outline"
-                  size="md"
-                  onClick={handleClose}
-                  className="flex-1"
-                  disabled={isSubmitting}
-                >
-                  Cancel
-                </ModernButton>
-                <ModernButton
-                  type="submit"
-                  variant="primary"
-                  size="md"
-                  loading={isSubmitting}
-                  className="flex-1"
-                >
-                  {variant ? 'Update Variant' : 'Create Variant'}
-                </ModernButton>
-              </div>
-            </div>
-          </form>
-        </div>
       </div>
-    </div>
+    </BaseSidebar>
   )
 }

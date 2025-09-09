@@ -1,7 +1,8 @@
 'use client'
 
-import { X, Loader2 } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useEffect } from 'react'
+import { SaveButton, CancelButton } from '@/components/ui/action-buttons'
 
 interface BaseSidebarProps {
   isOpen: boolean
@@ -13,6 +14,8 @@ interface BaseSidebarProps {
   onSubmit?: (e: React.FormEvent) => void
   submitLabel?: string
   showSubmitButton?: boolean
+  preventOutsideClose?: boolean
+  className?: string
 }
 
 export default function BaseSidebar({
@@ -24,7 +27,9 @@ export default function BaseSidebar({
   isSubmitting = false,
   onSubmit,
   submitLabel = 'Save Changes',
-  showSubmitButton = true
+  showSubmitButton = true,
+  preventOutsideClose = false,
+  className = 'w-[600px]'
 }: BaseSidebarProps) {
   // Handle escape key to close sidebar
   useEffect(() => {
@@ -40,26 +45,26 @@ export default function BaseSidebar({
       {isOpen && (
         <div 
           className="fixed inset-0 bg-black/30 backdrop-blur-sm transition-opacity z-40"
-          onClick={onClose}
+          onClick={preventOutsideClose ? undefined : onClose}
         />
       )}
 
-      <div className={`fixed right-0 top-0 h-screen w-[450px] bg-white shadow-2xl
+      <div className={`fixed right-0 top-0 h-screen bg-white shadow-2xl
         transform transition-transform duration-300 ease-in-out z-50
-        ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+        ${isOpen ? 'translate-x-0' : 'translate-x-full'} ${className}`}>
         <form onSubmit={onSubmit} className="h-full flex flex-col">
-          {/* Header with gradient */}
-          <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-5">
+          {/* Header with light grey background */}
+          <div className="bg-gray-50 px-6 py-5 border-b border-gray-200">
             <div className="flex justify-between items-center">
               <div>
-                <h2 className="text-xl font-semibold text-white">{title}</h2>
+                <h2 className="text-xl font-semibold text-gray-900">{title}</h2>
                 {subtitle && (
-                  <p className="text-sm text-blue-100 mt-1">{subtitle}</p>
+                  <p className="text-sm text-gray-500 mt-1">{subtitle}</p>
                 )}
               </div>
               <button 
                 type="button"
-                className="text-white/80 hover:text-white p-2 hover:bg-white/10 rounded-full transition-colors"
+                className="text-gray-400 hover:text-gray-600 p-2 hover:bg-gray-100 rounded-lg transition-colors"
                 onClick={onClose}
               >
                 <X className="h-5 w-5" />
@@ -72,47 +77,17 @@ export default function BaseSidebar({
             {children}
           </div>
 
-          {/* Footer */}
+          {/* Sticky Footer */}
           {showSubmitButton && (
-            <div className="border-t border-gray-200 px-6 py-4">
+            <div className="border-t border-gray-200 px-6 py-4 bg-white">
               <div className="flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-800
-                    bg-white border border-gray-300 rounded-lg hover:bg-gray-50
-                    focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500
-                    transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
+                <CancelButton onClick={onClose} />
+                <SaveButton 
                   type="submit"
-                  disabled={isSubmitting}
-                  className="group h-10 px-5 bg-blue-600 text-white rounded-md flex items-center gap-2 
-                    hover:bg-blue-700 active:bg-blue-800
-                    transition-all duration-300 sm:w-auto w-full justify-center
-                    transform hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-500/20
-                    active:scale-[0.98] active:shadow-md
-                    relative overflow-hidden
-                    before:absolute before:inset-0 before:bg-blue-400/20 
-                    before:translate-x-[-100%] hover:before:translate-x-[100%]
-                    before:transition-transform before:duration-700
-                    before:pointer-events-none
-                    disabled:opacity-50 disabled:cursor-not-allowed
-                    disabled:hover:scale-100 disabled:hover:shadow-none"
+                  isSubmitting={isSubmitting}
                 >
-                  <span className="relative flex items-center gap-2">
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Saving...</span>
-                      </>
-                    ) : (
-                      <span>{submitLabel}</span>
-                    )}
-                  </span>
-                </button>
+                  {submitLabel}
+                </SaveButton>
               </div>
             </div>
           )}

@@ -50,18 +50,20 @@ export default function VariantsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="h-screen flex flex-col bg-white">
       <DashboardHeader 
         title="Product Variants"
         subtitle="Manage product variants and their configurations"
       />
       
-      <VariantsTable
-        onAddVariant={handleAddVariant}
-        onEditVariant={handleEditVariant}
-        onDeleteVariant={handleDeleteVariant}
-        onViewVariant={handleViewVariant}
-      />
+      <div className="flex-1 overflow-hidden">
+        <VariantsTable
+          onAddVariant={handleAddVariant}
+          onEditVariant={handleEditVariant}
+          onDeleteVariant={handleDeleteVariant}
+          onViewVariant={handleViewVariant}
+        />
+      </div>
 
       <AddVariantSidebar
         isOpen={sidebarOpen}

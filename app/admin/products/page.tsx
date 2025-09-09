@@ -32,6 +32,7 @@ interface Product {
 
 export default function ProductsPage() {
   const [isAddSidebarOpen, setIsAddSidebarOpen] = useState(false)
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null)
   const [refreshTrigger, setRefreshTrigger] = useState(0)
   const [isMounted, setIsMounted] = useState(false)
 
@@ -40,12 +41,13 @@ export default function ProductsPage() {
   }, [])
 
   const handleAddProduct = () => {
+    setEditingProduct(null)
     setIsAddSidebarOpen(true)
   }
 
   const handleEditProduct = (product: Product) => {
-    console.log('Edit product:', product)
-    // TODO: Implement edit functionality
+    setEditingProduct(product)
+    setIsAddSidebarOpen(true)
   }
 
   const handleDeleteProduct = (product: Product) => {
@@ -59,7 +61,14 @@ export default function ProductsPage() {
   }
 
   const handleProductAdded = () => {
+    setIsAddSidebarOpen(false)
+    setEditingProduct(null)
     setRefreshTrigger(prev => prev + 1)
+  }
+
+  const handleCloseSidebar = () => {
+    setIsAddSidebarOpen(false)
+    setEditingProduct(null)
   }
 
   if (!isMounted) {
@@ -94,8 +103,9 @@ export default function ProductsPage() {
 
       <AddProductSidebar
         isOpen={isAddSidebarOpen}
-        onClose={() => setIsAddSidebarOpen(false)}
+        onClose={handleCloseSidebar}
         onProductAdded={handleProductAdded}
+        product={editingProduct}
       />
     </div>
   )
