@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react'
 import dynamic from 'next/dynamic'
 import AdminPageLayout from '@/components/admin/shared/AdminPageLayout'
+import { Languages, Globe } from 'lucide-react'
 
 // Dynamically import components to avoid SSR issues
 const TranslationsTable = dynamic(() => import('@/components/admin/languages/TranslationsTable'), {
@@ -46,6 +47,8 @@ export default function LanguagesPage() {
   const [editingLanguage, setEditingLanguage] = useState<any | null>(null)
   const [refreshTrigger, setRefreshTrigger] = useState(0)
   const [isMounted, setIsMounted] = useState(false)
+  const [translationCount, setTranslationCount] = useState(152) // Default count
+  const [languageCount, setLanguageCount] = useState(4) // Default count
 
   useEffect(() => {
     setIsMounted(true)
@@ -106,21 +109,37 @@ export default function LanguagesPage() {
             onClick={() => setActiveTab('translations')}
             className={`flex items-center gap-2 px-6 py-4 text-sm font-medium border-b-2 transition-all duration-200 whitespace-nowrap flex-shrink-0 ${
               activeTab === 'translations'
-                ? 'border-blue-500 text-blue-600 bg-blue-50'
+                ? 'border-purple-500 text-purple-600 bg-purple-50'
                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
             }`}
           >
+            <Languages size={16} className={activeTab === 'translations' ? 'text-purple-600' : 'text-gray-500'} />
             <span>Translations</span>
+            <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
+              activeTab === 'translations'
+                ? 'bg-purple-100 text-purple-700'
+                : 'bg-gray-100 text-gray-600'
+            }`}>
+              {translationCount} keys
+            </span>
           </button>
           <button
             onClick={() => setActiveTab('languages')}
             className={`flex items-center gap-2 px-6 py-4 text-sm font-medium border-b-2 transition-all duration-200 whitespace-nowrap flex-shrink-0 ${
               activeTab === 'languages'
-                ? 'border-blue-500 text-blue-600 bg-blue-50'
+                ? 'border-purple-500 text-purple-600 bg-purple-50'
                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
             }`}
           >
+            <Globe size={16} className={activeTab === 'languages' ? 'text-purple-600' : 'text-gray-500'} />
             <span>Languages</span>
+            <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
+              activeTab === 'languages'
+                ? 'bg-purple-100 text-purple-700'
+                : 'bg-gray-100 text-gray-600'
+            }`}>
+              {languageCount}
+            </span>
           </button>
         </div>
       </div>

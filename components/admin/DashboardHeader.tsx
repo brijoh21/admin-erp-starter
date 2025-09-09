@@ -10,6 +10,7 @@ import { toast } from 'react-hot-toast'
 import { useAuth } from '@/components/Providers'
 import { useTranslationProgress } from '@/contexts/TranslationProgressContext'
 import { useT, useTranslation } from '@/components/Providers'
+import { useFont } from '@/contexts/FontContext'
 
 interface LanguageOption {
   code: string
@@ -112,11 +113,13 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
   const { progress } = useTranslationProgress()
   const t = useT()
   const { currentLanguage, setCurrentLanguage, languages: availableLanguages } = useTranslation()
+  const { currentFont, setFont } = useFont()
   
   // State for dropdowns and notifications
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
   const [isLanguageOpen, setIsLanguageOpen] = useState(false)
+  const [isFontOpen, setIsFontOpen] = useState(false)
   const [notifications, setNotifications] = useState(mockNotifications)
   
   // Get current language info
@@ -145,6 +148,7 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
   const dropdownRef = useRef<HTMLDivElement>(null)
   const notificationsRef = useRef<HTMLDivElement>(null)
   const languageRef = useRef<HTMLDivElement>(null)
+  const fontRef = useRef<HTMLDivElement>(null)
   
 
   // Click outside detection
@@ -158,6 +162,9 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
       }
       if (languageRef.current && !languageRef.current.contains(event.target as Node)) {
         setIsLanguageOpen(false)
+      }
+      if (fontRef.current && !fontRef.current.contains(event.target as Node)) {
+        setIsFontOpen(false)
       }
     }
 
@@ -386,6 +393,76 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
                   {t('header.view_all_notifications', 'View all notifications')}
                   <ChevronDown size={16} className="group-hover:translate-x-0.5 transition-transform duration-200" />
                 </Link>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Font Switcher */}
+        <div className="relative" ref={fontRef}>
+          <button
+            onClick={() => {
+              setIsFontOpen(!isFontOpen)
+              setIsLanguageOpen(false)
+              setIsNotificationsOpen(false)
+              setIsDropdownOpen(false)
+            }}
+            className="p-3 text-purple-500 hover:text-purple-600 bg-purple-50 hover:bg-purple-100 rounded-full transition-all duration-200 
+              transform hover:scale-105 active:scale-95"
+            aria-label="Select Font"
+          >
+            <div className="w-5 h-5 flex items-center justify-center">
+              <span className="text-base font-bold">A</span>
+            </div>
+          </button>
+
+          {/* Font Dropdown */}
+          {isFontOpen && (
+            <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl border border-gray-100 z-50 overflow-hidden
+              animate-in slide-in-from-top-2 duration-200">
+              <div className="p-2">
+                <button
+                  onClick={() => {
+                    setFont('red-hat')
+                    setIsFontOpen(false)
+                  }}
+                  className={`w-full text-left px-3 py-3 rounded-md transition-colors ${
+                    currentFont === 'red-hat'
+                      ? 'bg-gray-50 text-gray-900'
+                      : 'text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  <div className="font-red-hat font-medium text-sm">Red Hat Display</div>
+                  <div className="font-red-hat text-xs text-gray-500 mt-1">The quick brown fox jumps</div>
+                </button>
+                <button
+                  onClick={() => {
+                    setFont('outfit')
+                    setIsFontOpen(false)
+                  }}
+                  className={`w-full text-left px-3 py-3 rounded-md transition-colors ${
+                    currentFont === 'outfit'
+                      ? 'bg-gray-50 text-gray-900'
+                      : 'text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  <div className="font-outfit font-medium text-sm">Outfit</div>
+                  <div className="font-outfit text-xs text-gray-500 mt-1">The quick brown fox jumps</div>
+                </button>
+                <button
+                  onClick={() => {
+                    setFont('author')
+                    setIsFontOpen(false)
+                  }}
+                  className={`w-full text-left px-3 py-3 rounded-md transition-colors ${
+                    currentFont === 'author'
+                      ? 'bg-gray-50 text-gray-900'
+                      : 'text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  <div className="font-author font-medium text-sm">Author</div>
+                  <div className="font-author text-xs text-gray-500 mt-1">The quick brown fox jumps</div>
+                </button>
               </div>
             </div>
           )}

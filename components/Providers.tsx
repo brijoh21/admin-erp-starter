@@ -5,6 +5,7 @@ import { SidebarProvider } from '@/contexts/SidebarContext'
 import { NotificationsProvider } from '@/contexts/NotificationsContext'
 import { TranslationProvider } from '@/contexts/TranslationContext'
 import { TranslationProgressProvider } from '@/contexts/TranslationProgressContext'
+import { FontProvider } from '@/contexts/FontContext'
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -13,7 +14,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         <NotificationsProvider>
           <TranslationProvider>
             <TranslationProgressProvider>
-              {children}
+              <FontProvider>
+                {children}
+              </FontProvider>
             </TranslationProgressProvider>
           </TranslationProvider>
         </NotificationsProvider>

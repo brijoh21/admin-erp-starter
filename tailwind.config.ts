@@ -9,7 +9,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-red-hat-display)', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-red-hat)', 'system-ui', 'sans-serif'],
+        'red-hat': ['var(--font-red-hat)', 'system-ui', 'sans-serif'],
+        'outfit': ['var(--font-outfit)', 'system-ui', 'sans-serif'],
+        'author': ['var(--font-author)', 'system-ui', 'sans-serif'],
       },
       colors: {
         background: "var(--background)",

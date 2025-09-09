@@ -3,7 +3,7 @@ import "./globals.css"
 import Providers from '@/components/Providers'
 import { NotificationsProvider } from '@/contexts/NotificationsContext'
 import { Toaster } from 'react-hot-toast'
-import { redHatDisplay } from '@/lib/fonts'
+import { redHatDisplay, outfit, author } from '@/lib/fonts'
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -24,7 +24,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${redHatDisplay.variable} ${redHatDisplay.className} antialiased bg-gray-50`}>
+      <body className={`${redHatDisplay.variable} ${outfit.variable} ${author.variable} ${outfit.className} antialiased bg-gray-50`}>
         <NotificationsProvider>
           <Providers>
             <Toaster
