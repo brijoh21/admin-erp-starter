@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react'
 import dynamic from 'next/dynamic'
-import DashboardHeader from '@/components/admin/DashboardHeader'
+import AdminPageLayout from '@/components/admin/shared/AdminPageLayout'
 
 // Dynamically import components to avoid SSR issues
 const ProductsTable = dynamic(() => import('@/components/admin/products/ProductsTable'), {
@@ -73,40 +73,36 @@ export default function ProductsPage() {
 
   if (!isMounted) {
     return (
-      <div className="h-screen flex flex-col bg-white">
-        <DashboardHeader 
-          title="Products" 
-          subtitle="Manage your inventory products, pricing, and stock levels"
-        />
+      <AdminPageLayout
+        title="Products" 
+        subtitle="Manage your inventory products, pricing, and stock levels"
+      >
         <div className="flex-1 flex items-center justify-center">
           <div className="text-gray-500">Loading...</div>
         </div>
-      </div>
+      </AdminPageLayout>
     )
   }
 
   return (
-    <div className="h-screen flex flex-col bg-white">
-      <DashboardHeader 
-        title="Products" 
-        subtitle="Manage your inventory products, pricing, and stock levels"
-      />
-      
-      <div className="flex-1 overflow-hidden">
-        <ProductsTable
-          onAddProduct={handleAddProduct}
-          onEditProduct={handleEditProduct}
-          onDeleteProduct={handleDeleteProduct}
-          onViewProduct={handleViewProduct}
+    <AdminPageLayout
+      title="Products" 
+      subtitle="Manage your inventory products, pricing, and stock levels"
+      sidebar={
+        <AddProductSidebar
+          isOpen={isAddSidebarOpen}
+          onClose={handleCloseSidebar}
+          onProductAdded={handleProductAdded}
+          product={editingProduct}
         />
-      </div>
-
-      <AddProductSidebar
-        isOpen={isAddSidebarOpen}
-        onClose={handleCloseSidebar}
-        onProductAdded={handleProductAdded}
-        product={editingProduct}
+      }
+    >
+      <ProductsTable
+        onAddProduct={handleAddProduct}
+        onEditProduct={handleEditProduct}
+        onDeleteProduct={handleDeleteProduct}
+        onViewProduct={handleViewProduct}
       />
-    </div>
+    </AdminPageLayout>
   )
 }

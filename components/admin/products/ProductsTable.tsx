@@ -41,6 +41,9 @@ export default function ProductsTable({
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set())
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1)
+  const [itemsPerPage, setItemsPerPage] = useState(25)
 
   useEffect(() => {
     fetchProducts()
@@ -155,6 +158,73 @@ export default function ProductsTable({
     }
   }
 
+  // Export handlers
+  const handleExportCSV = () => {
+    // Convert products to CSV
+    const headers = ['Name', 'SKU', 'Category', 'Price', 'Cost Price', 'Stock', 'Min Stock', 'Expiry Date', 'Supplier', 'Status']
+    const csvContent = [
+      headers.join(','),
+      ...filteredProducts.map(product => [
+        `"${product.name}"`,
+        product.sku,
+        `"${product.category}"`,
+        product.price,
+        product.cost_price,
+        product.stock_quantity,
+        product.min_stock_level,
+        product.expiry_date || '',
+        `"${product.supplier || ''}"`,
+        product.is_active ? 'Active' : 'Inactive'
+      ].join(','))
+    ].join('\n')
+    
+    // Download CSV
+    const blob = new Blob([csvContent], { type: 'text/csv' })
+    const url = window.URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `products-${new Date().toISOString().split('T')[0]}.csv`
+    a.click()
+    window.URL.revokeObjectURL(url)
+  }
+
+  const handleImportCSV = () => {
+    // Create file input
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = '.csv'
+    input.onchange = (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0]
+      if (file) {
+        const reader = new FileReader()
+        reader.onload = (e) => {
+          const csvContent = e.target?.result as string
+          console.log('CSV content:', csvContent)
+          // TODO: Implement CSV parsing and import logic
+          alert('CSV import functionality will be implemented')
+        }
+        reader.readAsText(file)
+      }
+    }
+    input.click()
+  }
+
+  // Pagination handlers
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page)
+  }
+
+  const handleItemsPerPageChange = (newItemsPerPage: number) => {
+    setItemsPerPage(newItemsPerPage)
+    setCurrentPage(1) // Reset to first page
+  }
+
+  // Calculate pagination values
+  const totalItems = filteredProducts.length
+  const totalPages = Math.ceil(totalItems / itemsPerPage)
+  const startIndex = (currentPage - 1) * itemsPerPage
+  const endIndex = startIndex + itemsPerPage
+  const paginatedProducts = filteredProducts.slice(startIndex, endIndex)
 
   return (
     <>
@@ -298,7 +368,7 @@ export default function ProductsTable({
             )
           }
         ]}
-        data={filteredProducts}
+        data={paginatedProducts}
         searchValue={searchQuery}
         onSearch={handleSearch}
         showRowSelector={true}
@@ -309,6 +379,11 @@ export default function ProductsTable({
         onAdd={onAddProduct}
         addButtonLabel="Add Product"
         showSerialNumber={true}
+        // Export/Import functionality
+        showExportButtons={false} // We'll show individual buttons
+        onExportCSV={handleExportCSV}
+        showImportButton={true}
+        onImportCSV={handleImportCSV}
         customActionButton={selectedRows.size > 0 ? {
           label: `Delete Selected (${selectedRows.size})`,
           onClick: handleBulkDelete,
@@ -316,11 +391,13 @@ export default function ProductsTable({
           icon: <Trash2 className="h-4 w-4" />
         } : undefined}
         pagination={{
-          currentPage: 1,
-          totalPages: 1,
-          totalItems: filteredProducts.length,
-          itemsPerPage: 25,
-          onPageChange: () => {}
+          currentPage: currentPage,
+          totalPages: totalPages,
+          totalItems: totalItems,
+          itemsPerPage: itemsPerPage,
+          onPageChange: handlePageChange,
+          onItemsPerPageChange: handleItemsPerPageChange,
+          itemsPerPageOptions: [25, 50, 100, 250, 500]
         }}
         actions={[
           {

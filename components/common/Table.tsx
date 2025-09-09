@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, ReactNode, useMemo, useCallback, useEffect } from 'react'
+import React, { useState, ReactNode, useMemo, useCallback, useEffect, useRef } from 'react'
 import { 
   MagnifyingGlass, 
   Plus, 
@@ -50,6 +50,7 @@ interface Column<T> {
   width?: string
   sortable?: boolean
   stickyLeft?: boolean
+  stickyRight?: boolean // NEW: sticky right for actions column
 }
 
 interface TableProps<T> {
@@ -65,20 +66,40 @@ interface TableProps<T> {
   showAddButton?: boolean
   addButtonLabel?: string
   onAdd?: () => void
+  // Export buttons
+  showExportButtons?: boolean
   onExportExcel?: () => void
   onExportCSV?: () => void
   onPrint?: () => void
+  // Import functionality
+  showImportButton?: boolean
   onImportCSV?: () => void
   onDownloadSample?: () => void
   showApplyImport?: boolean
   onApplyImport?: () => void
   importedFileName?: string
-  customActionButton?: {
+  // Dual CTA buttons
+  primaryCTA?: {
     label: string
     onClick: () => void
     disabled?: boolean
     icon?: ReactNode
     actionType?: 'checkin' | 'checkout' | 'disabled'
+  }
+  secondaryCTA?: {
+    label: string
+    onClick: () => void
+    disabled?: boolean
+    icon?: ReactNode
+    actionType?: 'checkin' | 'checkout' | 'disabled'
+  }
+  // Date range filter
+  showDateFilter?: boolean
+  dateFilter?: {
+    startDate?: string
+    endDate?: string
+    onDateChange: (startDate: string, endDate: string) => void
+    label?: string
   }
   customFilter?: {
     component: ReactNode
@@ -89,6 +110,8 @@ interface TableProps<T> {
     totalItems: number
     itemsPerPage: number
     onPageChange: (page: number) => void
+    onItemsPerPageChange?: (itemsPerPage: number) => void
+    itemsPerPageOptions?: number[]
   }
   loading?: boolean
   emptyMessage?: string
@@ -107,7 +130,14 @@ interface TableProps<T> {
   onSort?: (accessor: keyof T) => void
   sortColumn?: keyof T
   sortDirection?: 'asc' | 'desc'
-  // NEW: Items per page options
+  // Legacy props for backward compatibility
+  customActionButton?: {
+    label: string
+    onClick: () => void
+    disabled?: boolean
+    icon?: ReactNode
+    actionType?: 'checkin' | 'checkout' | 'disabled'
+  }
   itemsPerPageOptions?: number[]
   onItemsPerPageChange?: (itemsPerPage: number) => void
   showItemsPerPageFilter?: boolean
@@ -197,51 +227,6 @@ function Avatar({ src, name, size = 'md' }: AvatarProps) {
   );
 }
 
-// Items Per Page Dropdown Component
-function ItemsPerPageDropdown({ 
-  currentItemsPerPage,
-  options = [25, 50, 100, 250],
-  onItemsPerPageChange 
-}: { 
-  currentItemsPerPage: number;
-  options?: number[];
-  onItemsPerPageChange?: (itemsPerPage: number) => void;
-}) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <div className="relative">
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="h-11 px-4 bg-gray-50 border border-gray-200 rounded-lg flex items-center gap-2 text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors duration-200"
-      >
-        Show {currentItemsPerPage}
-        <CaretDown size={14} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
-      </button>
-      
-      {isOpen && (
-        <div className="absolute top-full left-0 mt-1 w-32 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50">
-          {options.map((option) => (
-            <button
-              key={option}
-              onClick={() => {
-                onItemsPerPageChange?.(option);
-                setIsOpen(false);
-              }}
-              className={`w-full text-left px-4 py-2 text-sm transition-colors duration-200 ${
-                option === currentItemsPerPage 
-                  ? 'bg-blue-50 text-blue-700 font-medium' 
-                  : 'text-gray-700 hover:bg-gray-50'
-              }`}
-            >
-              Show {option}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
 
 // Filter Dropdown Component
 function FilterDropdown({ onFilter }: { onFilter?: () => void }) {
@@ -285,6 +270,74 @@ function FilterDropdown({ onFilter }: { onFilter?: () => void }) {
   );
 }
 
+// Items Per Page Dropdown Component
+interface ItemsPerPageDropdownProps {
+  currentItemsPerPage: number
+  options: number[]
+  onItemsPerPageChange: (itemsPerPage: number) => void
+}
+
+function ItemsPerPageDropdown({ 
+  currentItemsPerPage, 
+  options, 
+  onItemsPerPageChange 
+}: ItemsPerPageDropdownProps) {
+  const [isOpen, setIsOpen] = useState(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false)
+      }
+    }
+    
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  const handleOptionSelect = (option: number) => {
+    onItemsPerPageChange(option)
+    setIsOpen(false)
+  }
+
+  return (
+    <div className="relative" ref={dropdownRef}>
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-medium text-gray-700 whitespace-nowrap">Rows per page:</span>
+        <button
+          onClick={() => setIsOpen(!isOpen)}
+          className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-300 rounded-lg hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 min-w-[80px] justify-between"
+        >
+          <span className="text-sm font-medium text-gray-900">{currentItemsPerPage}</span>
+          <CaretDown size={14} className={`text-gray-500 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+        </button>
+      </div>
+
+      {/* Dropdown menu */}
+      {isOpen && (
+        <div className="absolute bottom-full right-0 mb-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 min-w-[80px]">
+          {options.map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => handleOptionSelect(option)}
+              className={`
+                w-full px-4 py-2 text-left text-sm hover:bg-blue-50 transition-colors text-gray-700
+                ${option === currentItemsPerPage ? 'bg-blue-100 text-blue-700 font-medium' : ''}
+                first:rounded-t-lg last:rounded-b-lg
+              `}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 // Main Table Component (updated with all improvements)
 export default function Table<T>({
   columns,
@@ -299,15 +352,24 @@ export default function Table<T>({
   showAddButton = true,
   addButtonLabel = "Add member",
   onAdd,
+  // Export buttons
+  showExportButtons = false,
   onExportExcel,
   onExportCSV,
   onPrint,
+  // Import functionality
+  showImportButton = false,
   onImportCSV,
   onDownloadSample,
   showApplyImport = false,
   onApplyImport,
   importedFileName,
-  customActionButton,
+  // Dual CTA buttons
+  primaryCTA,
+  secondaryCTA,
+  // Date range filter
+  showDateFilter = false,
+  dateFilter,
   customFilter,
   pagination,
   loading = false,
@@ -321,7 +383,9 @@ export default function Table<T>({
   onSort,
   sortColumn,
   sortDirection,
-  itemsPerPageOptions = [25, 50, 100, 250],
+  // Legacy props for backward compatibility
+  customActionButton,
+  itemsPerPageOptions = [25, 50, 100, 250, 500],
   onItemsPerPageChange,
   showItemsPerPageFilter = false,
 }: TableProps<T>) {
@@ -456,6 +520,7 @@ export default function Table<T>({
       cols.push({
         accessor: 'actions' as any,
         header: 'Actions',
+        stickyRight: true, // Make actions column sticky on the right
         cell: (row: T) => (
           <div className="flex items-center space-x-1">
             {actions.map((action, idx) => {
@@ -682,13 +747,44 @@ export default function Table<T>({
               />
             )}
 
-            {/* Custom Filter Component - After Show button */}
+            {/* Date Range Filter */}
+            {showDateFilter && dateFilter && (
+              <div className="flex items-center gap-2 bg-white/90 backdrop-blur-sm rounded-lg border border-gray-300/60 px-3 py-2">
+                <span className="text-sm font-medium text-gray-700">{dateFilter.label || 'Date Range'}:</span>
+                <input
+                  type="date"
+                  value={dateFilter.startDate || ''}
+                  onChange={(e) => dateFilter.onDateChange(e.target.value, dateFilter.endDate || '')}
+                  className="px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+                <span className="text-gray-500">to</span>
+                <input
+                  type="date"
+                  value={dateFilter.endDate || ''}
+                  onChange={(e) => dateFilter.onDateChange(dateFilter.startDate || '', e.target.value)}
+                  className="px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+              </div>
+            )}
+
+            {/* Custom Filter Component - After Date Filter */}
             {customFilter && customFilter.component}
             
             {/* Export and Other Buttons */}
             <div className="flex items-center gap-2">
+              {/* Filter Button */}
+              {showFilters && (
+                <button
+                  onClick={onFilter}
+                  className="h-11 w-11 hover:bg-blue-600 rounded-lg transition-all duration-200 bg-gray-50 border border-gray-200 flex items-center justify-center group hover:border-blue-600 hover:shadow-xl"
+                  title="Filters"
+                >
+                  <FunnelSimple size={18} className="text-gray-600 group-hover:text-white transition-colors duration-200" />
+                </button>
+              )}
+
               {/* Excel Export Button */}
-              {onExportExcel && (
+              {(showExportButtons || onExportExcel) && onExportExcel && (
                 <button
                   onClick={onExportExcel}
                   className="h-11 w-11 hover:bg-green-600 rounded-lg transition-all duration-200 bg-gray-50 border border-gray-200 flex items-center justify-center group hover:border-green-600 hover:shadow-xl"
@@ -699,7 +795,7 @@ export default function Table<T>({
               )}
 
               {/* CSV Export Button */}
-              {onExportCSV && (
+              {(showExportButtons || onExportCSV) && onExportCSV && (
                 <button
                   onClick={onExportCSV}
                   className="h-11 w-11 hover:bg-orange-600 rounded-lg transition-all duration-200 bg-gray-50 border border-gray-200 flex items-center justify-center group hover:border-orange-600 hover:shadow-xl"
@@ -710,7 +806,7 @@ export default function Table<T>({
               )}
 
               {/* Print Button */}
-              {onPrint && (
+              {(showExportButtons || onPrint) && onPrint && (
                 <button
                   onClick={onPrint}
                   className="h-11 w-11 hover:bg-purple-600 rounded-lg transition-all duration-200 bg-gray-50 border border-gray-200 flex items-center justify-center group hover:border-purple-600 hover:shadow-xl"
@@ -720,7 +816,61 @@ export default function Table<T>({
                 </button>
               )}
 
-              {/* Custom Action Button */}
+              {/* Import CSV Button */}
+              {(showImportButton || onImportCSV) && onImportCSV && (
+                <button
+                  onClick={onImportCSV}
+                  className="h-11 px-4 hover:bg-blue-700 rounded-lg transition-all duration-200 bg-blue-600 border border-blue-600 flex items-center justify-center gap-2 group hover:shadow-xl transform hover:scale-105 active:scale-95 text-white"
+                  title="Import CSV"
+                >
+                  <Upload size={18} className="text-white transition-colors duration-200" />
+                  <span className="text-sm font-medium">Import</span>
+                </button>
+              )}
+
+              {/* Primary CTA Button */}
+              {primaryCTA && (
+                <button
+                  onClick={primaryCTA.onClick}
+                  disabled={primaryCTA.disabled}
+                  className={`h-11 px-4 rounded-lg transition-all duration-300 flex items-center justify-center gap-2 border font-medium text-sm transform ${
+                    primaryCTA.disabled 
+                      ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
+                      : primaryCTA.actionType === 'checkin'
+                      ? 'bg-green-600 hover:bg-green-700 text-white border-green-600 hover:border-green-700 hover:shadow-xl hover:shadow-green-200 hover:scale-105 active:scale-95'
+                      : primaryCTA.actionType === 'checkout'
+                      ? 'bg-red-600 hover:bg-red-700 text-white border-red-600 hover:border-red-700 hover:shadow-xl hover:shadow-red-200 hover:scale-105 active:scale-95'
+                      : 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600 hover:border-blue-700 hover:shadow-xl hover:scale-105 active:scale-95'
+                  }`}
+                  title={primaryCTA.label}
+                >
+                  {primaryCTA.icon}
+                  <span>{primaryCTA.label}</span>
+                </button>
+              )}
+
+              {/* Secondary CTA Button */}
+              {secondaryCTA && (
+                <button
+                  onClick={secondaryCTA.onClick}
+                  disabled={secondaryCTA.disabled}
+                  className={`h-11 px-4 rounded-lg transition-all duration-300 flex items-center justify-center gap-2 border font-medium text-sm transform ${
+                    secondaryCTA.disabled 
+                      ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
+                      : secondaryCTA.actionType === 'checkin'
+                      ? 'bg-gray-50 hover:bg-green-50 text-green-700 border-green-200 hover:border-green-300 hover:shadow-lg hover:scale-105 active:scale-95'
+                      : secondaryCTA.actionType === 'checkout'
+                      ? 'bg-gray-50 hover:bg-red-50 text-red-700 border-red-200 hover:border-red-300 hover:shadow-lg hover:scale-105 active:scale-95'
+                      : 'bg-gray-50 hover:bg-blue-50 text-blue-700 border-blue-200 hover:border-blue-300 hover:shadow-lg hover:scale-105 active:scale-95'
+                  }`}
+                  title={secondaryCTA.label}
+                >
+                  {secondaryCTA.icon}
+                  <span>{secondaryCTA.label}</span>
+                </button>
+              )}
+
+              {/* Legacy Custom Action Button */}
               {customActionButton && (
                 <button
                   onClick={customActionButton.onClick}
@@ -741,17 +891,6 @@ export default function Table<T>({
                 </button>
               )}
 
-              {/* Import CSV Button */}
-              {onImportCSV && (
-                <button
-                  onClick={onImportCSV}
-                  className="h-11 px-4 hover:bg-blue-700 rounded-lg transition-all duration-200 bg-blue-600 border border-blue-600 flex items-center justify-center gap-2 group hover:shadow-xl transform hover:scale-105 active:scale-95 text-white"
-                  title="Import CSV"
-                >
-                  <Upload size={18} className="text-white transition-colors duration-200" />
-                  <span className="text-sm font-medium">Import CSV</span>
-                </button>
-              )}
             </div>
           </div>
           
@@ -800,6 +939,7 @@ export default function Table<T>({
                         : 'text-left'}
                       ${index < internalColumns.length - 1 ? 'border-r border-gray-200' : ''}
                       ${column.stickyLeft ? 'sticky left-0 z-20 bg-white' : ''}
+                      ${column.stickyRight ? 'sticky right-0 z-20 bg-white' : ''}
                       ${column.accessor === 'sl' ? 'w-16' : ''}
                       ${column.accessor === 'actions' ? 'w-24' : ''}
                       ${['versions_count', 'licenses_count', 'is_active'].includes(String(column.accessor)) ? 'w-20' : ''}
@@ -864,7 +1004,8 @@ export default function Table<T>({
                             ${column.accessor === 'actions' ? 'whitespace-nowrap' : 'truncate'}
                             ${colIndex < internalColumns.length - 1 ? '' : ''}
                             ${column.stickyLeft ? 'sticky left-0 z-20 bg-white' : ''}
-                            ${isRowSelected ? 'bg-blue-50' : ''}
+                            ${column.stickyRight ? 'sticky right-0 z-20 bg-white' : ''}
+                            ${isRowSelected ? (column.stickyLeft || column.stickyRight ? 'bg-blue-50' : 'bg-blue-50') : (column.stickyLeft || column.stickyRight ? 'bg-white' : '')}
                             ${column.accessor === 'sl' ? 'w-16' : ''}
                             ${column.accessor === 'actions' ? 'w-24' : ''}
                             ${['versions_count', 'licenses_count', 'is_active'].includes(String(column.accessor)) ? 'w-20' : ''}
@@ -884,17 +1025,31 @@ export default function Table<T>({
 
         {/* Sticky Bottom Pagination */}
         <div className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-6 py-4 flex items-center justify-between z-30 shadow-lg">
-          <div className="text-sm text-gray-700 font-normal">
-            {pagination ? (
-              <>
-                Showing <span className="font-medium text-blue-600">{((pagination.currentPage - 1) * pagination.itemsPerPage) + 1}</span> to{' '}
-                <span className="font-medium text-blue-600">
-                  {Math.min(pagination.currentPage * pagination.itemsPerPage, pagination.totalItems)}
-                </span>{' '}
-                of <span className="font-medium text-blue-600">{pagination.totalItems}</span> results
-              </>
-            ) : (
-              'No data available'
+          <div className="flex items-center gap-4">
+            <div className="text-sm text-gray-700 font-normal">
+              {pagination ? (
+                <>
+                  Showing <span className="font-medium text-blue-600">{((pagination.currentPage - 1) * pagination.itemsPerPage) + 1}</span> to{' '}
+                  <span className="font-medium text-blue-600">
+                    {Math.min(pagination.currentPage * pagination.itemsPerPage, pagination.totalItems)}
+                  </span>{' '}
+                  of <span className="font-medium text-blue-600">{pagination.totalItems}</span> results
+                </>
+              ) : (
+                'No data available'
+              )}
+            </div>
+            
+            {/* Rows per page selector */}
+            {pagination && (pagination.onItemsPerPageChange || onItemsPerPageChange) && (
+              <ItemsPerPageDropdown
+                currentItemsPerPage={pagination.itemsPerPage}
+                options={pagination.itemsPerPageOptions || itemsPerPageOptions}
+                onItemsPerPageChange={(itemsPerPage) => {
+                  pagination.onItemsPerPageChange?.(itemsPerPage)
+                  onItemsPerPageChange?.(itemsPerPage)
+                }}
+              />
             )}
           </div>
           

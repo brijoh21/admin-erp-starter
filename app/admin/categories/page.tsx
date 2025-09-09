@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import DashboardHeader from '@/components/admin/DashboardHeader'
+import AdminPageLayout from '@/components/admin/shared/AdminPageLayout'
 import CategoriesTable from '@/components/admin/categories/CategoriesTable'
 import AddCategorySidebar from '@/components/admin/categories/AddCategorySidebar'
 
@@ -45,26 +45,23 @@ export default function CategoriesPage() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-white">
-      <DashboardHeader 
-        title="Product Categories"
-        subtitle="Manage product categories and their properties"
-      />
-      
-      <div className="flex-1 overflow-hidden">
-        <CategoriesTable
-          onAddCategory={handleAddCategory}
-          onEditCategory={handleEditCategory}
-          onDeleteCategory={handleDeleteCategory}
-          onViewCategory={handleViewCategory}
+    <AdminPageLayout
+      title="Product Categories"
+      subtitle="Manage product categories and their properties"
+      sidebar={
+        <AddCategorySidebar
+          isOpen={sidebarOpen}
+          onClose={handleCloseSidebar}
+          category={editingCategory}
         />
-      </div>
-
-      <AddCategorySidebar
-        isOpen={sidebarOpen}
-        onClose={handleCloseSidebar}
-        category={editingCategory}
+      }
+    >
+      <CategoriesTable
+        onAddCategory={handleAddCategory}
+        onEditCategory={handleEditCategory}
+        onDeleteCategory={handleDeleteCategory}
+        onViewCategory={handleViewCategory}
       />
-    </div>
+    </AdminPageLayout>
   )
 }

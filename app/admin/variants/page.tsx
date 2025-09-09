@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import DashboardHeader from '@/components/admin/DashboardHeader'
+import AdminPageLayout from '@/components/admin/shared/AdminPageLayout'
 import VariantsTable from '@/components/admin/variants/VariantsTable'
 import AddVariantSidebar from '@/components/admin/variants/AddVariantSidebar'
 
@@ -50,26 +50,23 @@ export default function VariantsPage() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-white">
-      <DashboardHeader 
-        title="Product Variants"
-        subtitle="Manage product variants and their configurations"
-      />
-      
-      <div className="flex-1 overflow-hidden">
-        <VariantsTable
-          onAddVariant={handleAddVariant}
-          onEditVariant={handleEditVariant}
-          onDeleteVariant={handleDeleteVariant}
-          onViewVariant={handleViewVariant}
+    <AdminPageLayout
+      title="Product Variants"
+      subtitle="Manage product variants and their configurations"
+      sidebar={
+        <AddVariantSidebar
+          isOpen={sidebarOpen}
+          onClose={handleCloseSidebar}
+          variant={editingVariant}
         />
-      </div>
-
-      <AddVariantSidebar
-        isOpen={sidebarOpen}
-        onClose={handleCloseSidebar}
-        variant={editingVariant}
+      }
+    >
+      <VariantsTable
+        onAddVariant={handleAddVariant}
+        onEditVariant={handleEditVariant}
+        onDeleteVariant={handleDeleteVariant}
+        onViewVariant={handleViewVariant}
       />
-    </div>
+    </AdminPageLayout>
   )
 }
