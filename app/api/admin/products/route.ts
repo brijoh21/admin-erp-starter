@@ -6,7 +6,12 @@ export async function GET() {
     const supabaseAdmin = getSupabaseAdmin()
     const { data: products, error } = await supabaseAdmin
       .from('products')
-      .select('*')
+      .select(`
+        *,
+        brand:brands!products_brand_id_fkey (
+          name
+        )
+      `)
       .order('created_at', { ascending: false })
 
     if (error) {
@@ -15,7 +20,7 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      products: products || []
+      data: products || []
     })
   } catch (error) {
     console.error('Error fetching products:', error)

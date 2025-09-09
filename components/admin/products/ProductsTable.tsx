@@ -10,6 +10,7 @@ interface Product {
   id: string
   name: string
   sku: string
+  barcode: string | null
   description: string | null
   price: number
   cost_price: number
@@ -18,8 +19,12 @@ interface Product {
   expiry_date: string | null
   category: string
   supplier: string | null
+  brand_id: string | null
   is_active: boolean
   created_at: string
+  brand?: {
+    name: string
+  }
 }
 
 interface ProductsTableProps {
@@ -65,8 +70,8 @@ export default function ProductsTable({
       const data = await response.json()
       
       if (data.success) {
-        setProducts(data.products)
-        setFilteredProducts(data.products)
+        setProducts(data.data)
+        setFilteredProducts(data.data)
       } else {
         throw new Error(data.error || 'Failed to load products')
       }
@@ -262,29 +267,19 @@ export default function ProductsTable({
             )
           },
           {
-            accessor: 'category',
-            header: 'Category',
-            cell: (product: Product) => {
-              const getCategoryColor = (category: string) => {
-                const colorMap: Record<string, 'blue' | 'purple' | 'success' | 'orange' | 'error' | 'pink' | 'info' | 'warning' | 'gray'> = {
-                  'Electronics': 'blue',
-                  'Clothing': 'purple', 
-                  'Food & Beverages': 'success',
-                  'Books': 'orange',
-                  'Sports': 'error',
-                  'Home & Garden': 'pink',
-                  'Health & Beauty': 'info',
-                  'Toys': 'warning'
-                }
-                return colorMap[category] || 'blue'
-              }
-              
-              return (
-                <div className="text-sm">
-                  <Badge variant={getCategoryColor(product.category)}>{product.category}</Badge>
-                </div>
-              )
-            }
+            accessor: 'barcode',
+            header: 'Barcode',
+            cell: (product: Product) => (
+              <div className="text-sm">
+                {product.barcode ? (
+                  <div className="text-gray-900 font-mono text-xs bg-gray-50 px-2 py-1 rounded border">
+                    {product.barcode}
+                  </div>
+                ) : (
+                  <Badge variant="gray">No barcode</Badge>
+                )}
+              </div>
+            )
           },
           {
             accessor: 'price',
@@ -344,6 +339,44 @@ export default function ProductsTable({
                 </div>
               )
             }
+          },
+          {
+            accessor: 'category',
+            header: 'Category',
+            cell: (product: Product) => {
+              const getCategoryColor = (category: string) => {
+                const colorMap: Record<string, 'blue' | 'purple' | 'success' | 'orange' | 'error' | 'pink' | 'info' | 'warning' | 'gray'> = {
+                  'Electronics': 'blue',
+                  'Clothing': 'purple', 
+                  'Food & Beverages': 'success',
+                  'Books': 'orange',
+                  'Sports': 'error',
+                  'Home & Garden': 'pink',
+                  'Health & Beauty': 'info',
+                  'Toys': 'warning'
+                }
+                return colorMap[category] || 'blue'
+              }
+              
+              return (
+                <div className="text-sm">
+                  <Badge variant={getCategoryColor(product.category)}>{product.category}</Badge>
+                </div>
+              )
+            }
+          },
+          {
+            accessor: 'brand_id',
+            header: 'Brand',
+            cell: (product: Product) => (
+              <div className="text-sm">
+                {product.brand?.name ? (
+                  <div className="text-gray-900 font-medium">{product.brand.name}</div>
+                ) : (
+                  <Badge variant="gray">No brand</Badge>
+                )}
+              </div>
+            )
           },
           {
             accessor: 'supplier',

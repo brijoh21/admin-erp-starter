@@ -18,7 +18,8 @@ import {
   Calendar,
   CreditCard,
   GridFour,
-  Sliders
+  Sliders,
+  Crown
 } from 'phosphor-react'
 import { useSidebar } from '@/contexts/SidebarContext'
 
@@ -76,6 +77,14 @@ export default function Sidebar() {
           iconColor: 'text-indigo-600',
           bgColor: 'bg-indigo-50',
           activeBg: 'bg-indigo-600'
+        },
+        {
+          name: 'Brands',
+          path: '/admin/brands',
+          icon: Crown,
+          iconColor: 'text-amber-600',
+          bgColor: 'bg-amber-50',
+          activeBg: 'bg-amber-600'
         },
         {
           name: 'Inventory',

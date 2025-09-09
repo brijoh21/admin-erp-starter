@@ -317,7 +317,7 @@ function ItemsPerPageDropdown({
 
       {/* Dropdown menu */}
       {isOpen && (
-        <div className="absolute bottom-full right-0 mb-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 min-w-[80px]">
+        <div className="absolute bottom-full right-0 mb-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 w-full">
           {options.map((option) => (
             <button
               key={option}

@@ -15,6 +15,7 @@ interface Product {
   id: string
   name: string
   sku: string
+  barcode: string | null
   description: string | null
   price: number
   cost_price: number
@@ -38,6 +39,7 @@ export default function AddProductSidebar({ isOpen, onClose, onProductAdded, pro
   const [formData, setFormData] = useState({
     name: '',
     sku: '',
+    barcode: '',
     description: '',
     price: '',
     cost_price: '',
@@ -63,6 +65,7 @@ export default function AddProductSidebar({ isOpen, onClose, onProductAdded, pro
       setFormData({
         name: product.name,
         sku: product.sku,
+        barcode: product.barcode || '',
         description: product.description || '',
         price: product.price.toString(),
         cost_price: product.cost_price.toString(),
@@ -77,6 +80,7 @@ export default function AddProductSidebar({ isOpen, onClose, onProductAdded, pro
       setFormData({
         name: '',
         sku: '',
+        barcode: '',
         description: '',
         price: '',
         cost_price: '',
@@ -204,6 +208,14 @@ export default function AddProductSidebar({ isOpen, onClose, onProductAdded, pro
           onChange={(value) => setFormData(prev => ({ ...prev, sku: value }))}
           placeholder="Product SKU"
           required
+        />
+
+        <ModernInput
+          label="Barcode"
+          type="text"
+          value={formData.barcode}
+          onChange={(value) => setFormData(prev => ({ ...prev, barcode: value }))}
+          placeholder="Product barcode (optional)"
         />
 
         <ModernInput
