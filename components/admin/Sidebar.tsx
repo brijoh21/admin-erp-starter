@@ -200,7 +200,7 @@ export default function Sidebar() {
               </div>
               <div>
                 <span className="text-base font-semibold text-gray-900">Sales ERP</span>
-                <div className="text-[10px] text-gray-500 font-medium leading-none">Business Management</div>
+                <div className="text-[10px] text-gray-500 font-medium leading-none">Admin Dashboard</div>
               </div>
             </div>
           )}
@@ -347,8 +347,8 @@ export default function Sidebar() {
         <div className="p-3 border-t border-gray-200">
           {!isCollapsed ? (
             <div className="text-center">
-              <div className="text-[10px] text-gray-500">© 2024 Sales ERP</div>
-              <div className="text-[8px] text-gray-400">Business Management</div>
+              <div className="text-[10px] text-gray-500">© {new Date().getFullYear()} Sales ERP</div>
+              <div className="text-[8px] text-gray-400">Admin Dashboard</div>
             </div>
           ) : (
             <div className="h-1.5 w-1.5 bg-green-400 rounded-full mx-auto animate-pulse" />
