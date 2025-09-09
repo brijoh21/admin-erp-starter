@@ -1,12 +1,15 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { Settings, LogOut, ChevronDown, Bell, User, Shield, HelpCircle, Globe, X, Clock, Crown } from 'lucide-react'
+import { Settings, LogOut, ChevronDown, Bell, User, Shield, HelpCircle, Globe, X, Clock, Crown, Bot } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Avatar } from '../common/Table'
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-hot-toast'
 import { useAuth } from '@/components/Providers'
+import { useTranslationProgress } from '@/contexts/TranslationProgressContext'
+import { useT, useTranslation } from '@/components/Providers'
 
 interface LanguageOption {
   code: string
@@ -16,7 +19,34 @@ interface LanguageOption {
 
 const languages: LanguageOption[] = [
   { code: 'en', name: 'English', flag: '🇺🇸' },
+  { code: 'ar', name: 'Arabic', flag: '🇸🇦' },
   { code: 'fr', name: 'French', flag: '🇫🇷' },
+  { code: 'ru', name: 'Russian', flag: '🇷🇺' },
+]
+
+// Mock notifications data
+const mockNotifications = [
+  {
+    id: 1,
+    title: 'New Order Received',
+    message: 'Order #1234 has been placed by John Doe',
+    time: '2 minutes ago',
+    isRead: false
+  },
+  {
+    id: 2,
+    title: 'Low Stock Alert',
+    message: 'Product "iPhone 15" is running low on stock',
+    time: '1 hour ago',
+    isRead: false
+  },
+  {
+    id: 3,
+    title: 'Translation Complete',
+    message: 'French translations have been completed successfully',
+    time: '3 hours ago',
+    isRead: true
+  }
 ]
 
 interface DashboardHeaderProps {
@@ -24,12 +54,129 @@ interface DashboardHeaderProps {
   subtitle?: string
 }
 
+// Circular Progress Component
+interface CircularProgressProps {
+  progress: number
+  size?: number
+  strokeWidth?: number
+  className?: string
+}
+
+function CircularProgress({ progress, size = 40, strokeWidth = 3, className = '' }: CircularProgressProps) {
+  const radius = (size - strokeWidth) / 2
+  const circumference = radius * 2 * Math.PI
+  const offset = circumference - (progress / 100) * circumference
+
+  return (
+    <div className={`relative ${className}`} style={{ width: size, height: size }}>
+      <svg
+        width={size}
+        height={size}
+        className="transform -rotate-90"
+      >
+        {/* Background circle */}
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke="currentColor"
+          strokeWidth={strokeWidth}
+          fill="none"
+          className="text-gray-200"
+        />
+        {/* Progress circle */}
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke="currentColor"
+          strokeWidth={strokeWidth}
+          fill="none"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          strokeLinecap="round"
+          className="text-purple-500 transition-all duration-300 ease-in-out"
+        />
+      </svg>
+      {/* Center content */}
+      <div className="absolute inset-0 flex items-center justify-center">
+        <Bot className="w-4 h-4 text-purple-500" />
+      </div>
+    </div>
+  )
+}
+
 export default function DashboardHeader({ title, subtitle }: DashboardHeaderProps) {
   const router = useRouter()
   const { user, userProfile, signOut } = useAuth()
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false)
+  const { progress } = useTranslationProgress()
+  const t = useT()
+  const { currentLanguage, setCurrentLanguage, languages: availableLanguages } = useTranslation()
   
+  // State for dropdowns and notifications
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false)
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
+  const [isLanguageOpen, setIsLanguageOpen] = useState(false)
+  const [notifications, setNotifications] = useState(mockNotifications)
+  
+  // Get current language info
+  const currentLanguageInfo = availableLanguages.find(lang => lang.code === currentLanguage) || availableLanguages[0]
+  
+  
+  // Helper function to get language flag
+  const getLanguageFlag = (code: string): string => {
+    const flagMap: Record<string, string> = {
+      'en': '🇺🇸',
+      'ar': '🇸🇦', 
+      'fr': '🇫🇷',
+      'ru': '🇷🇺',
+      'es': '🇪🇸',
+      'de': '🇩🇪',
+      'it': '🇮🇹',
+      'pt': '🇵🇹',
+      'zh': '🇨🇳',
+      'ja': '🇯🇵',
+      'ko': '🇰🇷'
+    }
+    return flagMap[code] || '🌐'
+  }
+  
+  // Refs for click outside detection
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const notificationsRef = useRef<HTMLDivElement>(null)
+  const languageRef = useRef<HTMLDivElement>(null)
+  
+
+  // Click outside detection
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false)
+      }
+      if (notificationsRef.current && !notificationsRef.current.contains(event.target as Node)) {
+        setIsNotificationsOpen(false)
+      }
+      if (languageRef.current && !languageRef.current.contains(event.target as Node)) {
+        setIsLanguageOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [])
+
+  // Notification functions
+  const unreadCount = notifications.filter(n => !n.isRead).length
+  
+  const markAsRead = (id: number) => {
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n))
+  }
+  
+  const markAllAsRead = () => {
+    setNotifications(prev => prev.map(n => ({ ...n, isRead: true })))
+  }
 
   // Use real auth data or fallback
   const currentUser = user || { 
@@ -63,53 +210,10 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
 
   const handleLogout = async () => {
     try {
-      // Call our Supabase signOut
       await signOut()
-      // Show logout notification
-      toast.custom(
-        (t: any) => (
-          <div
-            className={`${
-              t.visible ? 'animate-in fade-in slide-in-from-top-2 zoom-in-95 duration-300' : 'animate-out fade-out slide-out-to-top-2 zoom-out-95 duration-200'
-            } max-w-md w-full bg-blue-50 rounded-lg pointer-events-auto flex border border-blue-200 transform-gpu`}
-          >
-            <div className="flex-1 w-0 p-4">
-              <div className="flex items-start">
-                <div className="flex-shrink-0 pt-0.5">
-                  <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center animate-bounce">
-                    <LogOut className="h-6 w-6 text-blue-600 animate-pulse" />
-                  </div>
-                </div>
-                <div className="ml-3 flex-1">
-                  <p className="text-sm font-medium text-blue-900">
-                    Logged Out Successfully
-                  </p>
-                  <p className="mt-1 text-sm text-blue-700">
-                    Thank you for using Sales ERP Admin Portal. See you soon!
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div className="flex border-l border-blue-200">
-              <button
-                onClick={() => toast.dismiss(t.id)}
-                className="w-full border border-transparent rounded-none rounded-r-lg p-4 flex items-center justify-center text-sm font-medium text-blue-600 hover:text-blue-500 focus:outline-none transform transition-transform hover:scale-110 active:scale-95"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-          </div>
-        ),
-        {
-          duration: 3000,
-          position: 'top-center',
-        }
-      )
-
-      // Redirect to admin login
       router.push('/admin/login')
     } catch (error) {
-      console.error('DashboardHeader: Logout failed:', error)
+      console.error('Logout error:', error)
     }
   }
 
@@ -147,8 +251,177 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
         )}
       </div>
 
-      {/* Right side - Profile */}
+      {/* Right side - Notifications & Profile */}
       <div className="relative flex items-center gap-4">
+        {/* Translation Progress */}
+        {progress.isTranslating && (
+          <div className="flex items-center gap-3 bg-purple-50 px-4 py-2 rounded-lg border border-purple-200">
+            <CircularProgress progress={progress.progress} size={32} strokeWidth={2} />
+            <div className="text-sm">
+              <p className="font-medium text-purple-900">
+                {t('header.translating_to', 'Translating to')} {progress.languageName}
+              </p>
+              <p className="text-purple-600">
+                {progress.completedTranslations}/{progress.totalTranslations} ({progress.progress}%)
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Language Selector */}
+        <div className="relative" ref={languageRef}>
+          <button
+            onClick={() => {
+              setIsLanguageOpen(!isLanguageOpen)
+              setIsNotificationsOpen(false)
+              setIsDropdownOpen(false)
+            }}
+            className="p-3 text-emerald-500 hover:text-emerald-600 bg-emerald-50 hover:bg-emerald-100 rounded-full transition-all duration-200 
+              transform hover:scale-105 active:scale-95"
+            aria-label={t('header.language_selector', 'Select Language')}
+          >
+            <Globe size={20} className="transform transition-transform duration-200 hover:rotate-[12deg]" />
+          </button>
+
+          {/* Language Dropdown */}
+          {isLanguageOpen && (
+            <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-100 z-50 overflow-hidden
+              animate-in slide-in-from-top-2 duration-200">
+              <div className="p-2">
+                {availableLanguages.map((lang) => (
+                  <button
+                    key={lang.code}
+                    onClick={() => {
+                      setCurrentLanguage(lang.code)
+                      setIsLanguageOpen(false)
+                      
+                      // Show language change notification
+                      toast.success(`Language changed to ${lang.native_name || lang.name}`, {
+                        duration: 2000,
+                        position: 'top-center',
+                      })
+                    }}
+                    className={`w-full flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-colors ${
+                      currentLanguage === lang.code
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'text-gray-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    <span>{getLanguageFlag(lang.code)}</span>
+                    <span>{lang.native_name || lang.name}</span>
+                    {lang.is_default && (
+                      <span className="ml-auto text-xs text-emerald-600 font-medium">Default</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Notifications */}
+        <div className="relative" ref={notificationsRef}>
+          <button 
+            onClick={() => {
+              setIsNotificationsOpen(!isNotificationsOpen)
+              setIsDropdownOpen(false)
+            }}
+            className="p-3 text-blue-500 hover:text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-full transition-all duration-200 
+              transform hover:scale-105 active:scale-95"
+            aria-label={t('header.notifications', 'Notifications')}
+          >
+            <Bell size={20} className="transform transition-transform duration-200 hover:rotate-[12deg]" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-blue-500 to-blue-600 text-white text-xs font-medium 
+                rounded-full flex items-center justify-center shadow-sm">
+                {unreadCount}
+              </span>
+            )}
+          </button>
+
+          {/* Notifications Dropdown */}
+          {isNotificationsOpen && (
+            <div className="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-xl border border-gray-100 z-50 overflow-hidden
+              animate-in slide-in-from-top-2 duration-200">
+              <div className="p-4 border-b border-gray-100 bg-gradient-to-r from-blue-50 to-blue-100/50">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold text-gray-900">{t('header.notifications', 'Notifications')}</h3>
+                  {unreadCount > 0 && (
+                    <button 
+                      onClick={markAllAsRead}
+                      className="text-xs text-blue-600 font-medium hover:text-blue-700 transition-colors
+                        hover:underline underline-offset-2"
+                    >
+                      {t('header.mark_all_read', 'Mark all as read')}
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="max-h-[380px] overflow-y-auto">
+                {notifications.map((notification) => (
+                  <div 
+                    key={notification.id}
+                    onClick={() => markAsRead(notification.id)}
+                    className={`p-4 border-b border-gray-100 last:border-0 hover:bg-blue-50 cursor-pointer
+                      transition-colors duration-200
+                      ${notification.isRead ? 'bg-white' : 'bg-blue-50/30'}`}
+                  >
+                    <h4 className="text-sm font-medium text-gray-900 flex items-center gap-2">
+                      {!notification.isRead && (
+                        <span className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"/>
+                      )}
+                      {notification.title}
+                    </h4>
+                    <p className="text-sm text-gray-600 mt-1">{notification.message}</p>
+                    <span className="text-xs text-gray-400 mt-2 block">{notification.time}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="p-3 border-t border-gray-100 bg-gradient-to-r from-gray-50 to-gray-100/50">
+                <Link 
+                  href="/admin/notifications"
+                  className="flex items-center justify-center gap-2 text-sm text-gray-600 hover:text-gray-900 
+                    transition-colors group"
+                >
+                  {t('header.view_all_notifications', 'View all notifications')}
+                  <ChevronDown size={16} className="group-hover:translate-x-0.5 transition-transform duration-200" />
+                </Link>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Separator */}
+        <div className="h-8 w-0.5 bg-gray-200 rounded-full" />
+        
+        {/* Completed Translation Notification */}
+        {!progress.isTranslating && progress.progress === 100 && progress.completedTranslations > 0 && (
+          <div className="flex items-center gap-3 bg-green-50 px-4 py-2 rounded-lg border border-green-200 animate-pulse">
+            <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+              <Bot className="w-4 h-4 text-white" />
+            </div>
+            <div className="text-sm">
+              <p className="font-medium text-green-900">Translation Complete!</p>
+              <p className="text-green-600">{progress.languageName} translations ready</p>
+            </div>
+          </div>
+        )}
+
+        {/* Error State */}
+        {progress.error && (
+          <div className="flex items-center gap-3 bg-red-50 px-4 py-2 rounded-lg border border-red-200">
+            <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
+              <X className="w-4 h-4 text-white" />
+            </div>
+            <div className="text-sm">
+              <p className="font-medium text-red-900">Translation Error</p>
+              <p className="text-red-600 truncate max-w-48" title={progress.error}>
+                {progress.error}
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Profile Section */}
         <div className="relative" ref={dropdownRef}>
           <button
@@ -216,6 +489,7 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
           )}
         </div>
       </div>
+      
     </div>
   )
 }

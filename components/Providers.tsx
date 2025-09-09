@@ -4,6 +4,7 @@ import { AuthProvider } from '@/contexts/AuthContext'
 import { SidebarProvider } from '@/contexts/SidebarContext'
 import { NotificationsProvider } from '@/contexts/NotificationsContext'
 import { TranslationProvider } from '@/contexts/TranslationContext'
+import { TranslationProgressProvider } from '@/contexts/TranslationProgressContext'
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -11,7 +12,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       <SidebarProvider>
         <NotificationsProvider>
           <TranslationProvider>
-            {children}
+            <TranslationProgressProvider>
+              {children}
+            </TranslationProgressProvider>
           </TranslationProvider>
         </NotificationsProvider>
       </SidebarProvider>

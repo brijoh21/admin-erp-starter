@@ -1,11 +1,14 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import { Edit, Trash2, Globe } from 'lucide-react'
+import { Edit, Trash2, Globe, Bot } from 'lucide-react'
 import Table from '../../common/Table'
 import { Badge } from '../../ui/Badge'
 import Switch from '../../ui/Switch'
 import { supabase } from '@/lib/supabase'
+import { useTranslationProgress } from '@/contexts/TranslationProgressContext'
+import ConfirmModal from '../../ui/ConfirmModal'
+import { useConfirmModal } from '@/hooks/useConfirmModal'
 
 interface Language {
   id: string
@@ -42,6 +45,8 @@ export default function LanguagesTable({ onAddLanguage, onEditLanguage }: Langua
   const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set())
   const [currentPage, setCurrentPage] = useState(1)
   const [itemsPerPage, setItemsPerPage] = useState(25)
+  const { startTranslation } = useTranslationProgress()
+  const confirmModal = useConfirmModal()
 
   useEffect(() => {
     fetchLanguages()
@@ -101,8 +106,39 @@ export default function LanguagesTable({ onAddLanguage, onEditLanguage }: Langua
     }
   }
 
+  const handleDefaultToggle = async (languageId: string, isDefault: boolean) => {
+    try {
+      if (isDefault) {
+        // First, remove default from all other languages
+        await supabase
+          .from('languages')
+          .update({ is_default: false })
+          .neq('id', languageId)
+      }
+      
+      // Set this language as default
+      const { error } = await supabase
+        .from('languages')
+        .update({ is_default: isDefault })
+        .eq('id', languageId)
+
+      if (error) throw error
+      await fetchLanguages()
+    } catch (error) {
+      console.error('Error updating default language:', error)
+    }
+  }
+
   const handleDeleteLanguage = async (language: Language) => {
-    if (!confirm(`Are you sure you want to delete "${language.name}"?`)) return
+    const confirmed = await confirmModal.confirm({
+      title: 'Delete Language',
+      message: `Are you sure you want to delete "${language.name}"? This will also delete all translations for this language and cannot be undone.`,
+      confirmText: 'Delete',
+      cancelText: 'Cancel',
+      type: 'danger'
+    })
+
+    if (!confirmed) return
 
     try {
       const { error } = await supabase
@@ -114,6 +150,76 @@ export default function LanguagesTable({ onAddLanguage, onEditLanguage }: Langua
       await fetchLanguages()
     } catch (error) {
       console.error('Error deleting language:', error)
+    }
+  }
+
+  const handleAITranslate = async (language: Language) => {
+    const confirmed = await confirmModal.confirm({
+      title: 'AI Translation',
+      message: `Are you sure you want to AI translate all missing translations to ${language.name}? This may take several minutes and will process in batches of 25.`,
+      confirmText: 'Start Translation',
+      cancelText: 'Cancel',
+      type: 'info'
+    })
+
+    if (!confirmed) return
+
+    try {
+      setError(null)
+      
+      // Call our AI translation API
+      const response = await fetch('/api/admin/translations/ai-translate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          targetLanguageCode: language.code,
+          targetLanguageName: language.name
+        })
+      })
+
+      if (!response.ok) {
+        let errorMessage = 'Failed to start AI translation'
+        try {
+          const errorData = await response.json()
+          errorMessage = errorData.error || errorData.details || errorMessage
+        } catch (parseError) {
+          // If response is not JSON (e.g., HTML error page)
+          const errorText = await response.text()
+          console.error('Non-JSON error response:', errorText)
+          errorMessage = `Server error (${response.status}): ${errorText.substring(0, 100)}...`
+        }
+        throw new Error(errorMessage)
+      }
+
+      let result
+      try {
+        result = await response.json()
+      } catch (parseError) {
+        console.error('Failed to parse JSON response:', parseError)
+        const responseText = await response.text()
+        console.error('Response text:', responseText)
+        throw new Error('Invalid response format from server')
+      }
+      
+            // Start tracking progress in the context
+            if (result.totalTranslations > 0) {
+              startTranslation(language.code, language.name, result.totalTranslations)
+            }
+      
+      // Show success modal with available APIs info
+      const apiInfo = result.availableAPIs ? ` Available APIs: ${result.availableAPIs.join(', ')}.` : ''
+      await confirmModal.confirm({
+        title: 'Translation Started',
+        message: `AI translation started! Processing ${result.totalTranslations} translations in batches.${apiInfo} Check the progress bar in the header for real-time updates.`,
+        confirmText: 'Got it',
+        type: 'success'
+      })
+      
+    } catch (error) {
+      console.error('Error starting AI translation:', error)
+      setError(error instanceof Error ? error.message : 'Failed to start AI translation')
     }
   }
 
@@ -199,6 +305,14 @@ export default function LanguagesTable({ onAddLanguage, onEditLanguage }: Langua
                 <Badge variant={language.is_active ? 'active' : 'inactive'}>
                   {language.is_active ? 'Active' : 'Inactive'}
                 </Badge>
+                <div 
+                  className="cursor-pointer hover:opacity-80 transition-opacity"
+                  onClick={() => !language.is_default && handleDefaultToggle(language.id, true)}
+                >
+                  <Badge variant={language.is_default ? 'purple' : 'gray'}>
+                    Default
+                  </Badge>
+                </div>
               </div>
             )
           },
@@ -221,16 +335,24 @@ export default function LanguagesTable({ onAddLanguage, onEditLanguage }: Langua
         addButtonLabel="Add Language"
         onAdd={onAddLanguage}
         onSelectionChange={handleSelectionChange}
-        onRowAction={(language: Language, action: string) => {
-          switch (action) {
-            case 'edit':
-              onEditLanguage(language)
-              break
-            case 'delete':
-              handleDeleteLanguage(language)
-              break
+        actions={[
+          {
+            icon: <Edit className="h-4 w-4" />,
+            label: 'Edit',
+            onClick: onEditLanguage
+          },
+          {
+            icon: <Bot className="h-4 w-4" />,
+            label: 'AI Translate',
+            onClick: handleAITranslate,
+            color: 'purple'
+          },
+          {
+            icon: <Trash2 className="h-4 w-4" />,
+            label: 'Delete',
+            onClick: handleDeleteLanguage
           }
-        }}
+        ]}
         pagination={{
           currentPage,
           totalPages,
@@ -245,6 +367,18 @@ export default function LanguagesTable({ onAddLanguage, onEditLanguage }: Langua
         showRowSelector={true}
         showSerialNumber={true}
         rowIdAccessor="id"
+      />
+      
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        onClose={confirmModal.handleCancel}
+        onConfirm={confirmModal.handleConfirm}
+        title={confirmModal.options.title}
+        message={confirmModal.options.message}
+        confirmText={confirmModal.options.confirmText}
+        cancelText={confirmModal.options.cancelText}
+        type={confirmModal.options.type}
+        loading={confirmModal.loading}
       />
     </>
   )
