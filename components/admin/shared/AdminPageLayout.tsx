@@ -26,9 +26,13 @@ export default function AdminPageLayout({
         subtitle={subtitle}
       />
       
-      {/* Table Container */}
+      {/* Table Container - Proper structure for auto-sizing tables */}
       <div className="flex-1 overflow-hidden">
-        {children}
+        <div className="h-full flex flex-col">
+          <div className="flex-1 overflow-hidden">
+            {children}
+          </div>
+        </div>
       </div>
 
       {/* Sidebar */}

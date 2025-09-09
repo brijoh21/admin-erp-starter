@@ -18,6 +18,7 @@ interface Product {
   id: string
   name: string
   sku: string
+  barcode: string | null
   description: string | null
   price: number
   cost_price: number
@@ -26,8 +27,13 @@ interface Product {
   expiry_date: string | null
   category: string
   supplier: string | null
+  brand_id: string | null
   is_active: boolean
   created_at: string
+  brand?: {
+    name: string
+  }
+  [key: string]: unknown // Add index signature
 }
 
 export default function ProductsPage() {
@@ -93,7 +99,7 @@ export default function ProductsPage() {
           isOpen={isAddSidebarOpen}
           onClose={handleCloseSidebar}
           onProductAdded={handleProductAdded}
-          product={editingProduct}
+          product={editingProduct || undefined}
         />
       }
     >

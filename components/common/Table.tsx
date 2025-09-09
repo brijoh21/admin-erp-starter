@@ -19,7 +19,7 @@ import {
   Trash
 } from 'phosphor-react'
 import { CustomCheckbox } from '@/components/ui/custom-checkbox';
-import { ActionMenu, ActionMenuItem } from '@/components/common/ActionMenu';
+// import { ActionMenu, ActionMenuItem } from '@/components/common/ActionMenu';
 
 // Simple debounce function
 function debounce<T extends (...args: any[]) => any>(
@@ -48,9 +48,13 @@ interface Column<T> {
   header: string | (() => ReactNode)
   cell?: (item: T, index?: number) => ReactNode
   width?: string
+  minWidth?: string
+  maxWidth?: string
+  align?: 'left' | 'center' | 'right'
   sortable?: boolean
-  stickyLeft?: boolean
-  stickyRight?: boolean // NEW: sticky right for actions column
+  sticky?: 'left' | 'right' | boolean
+  hideOnMobile?: boolean
+  priority?: number // Higher number = higher priority to show
 }
 
 interface TableProps<T> {
@@ -141,6 +145,9 @@ interface TableProps<T> {
   itemsPerPageOptions?: number[]
   onItemsPerPageChange?: (itemsPerPage: number) => void
   showItemsPerPageFilter?: boolean
+  horizontalScroll?: boolean
+  tableMinWidth?: string
+  responsiveBreakpoint?: 'sm' | 'md' | 'lg' | 'xl'
 }
 
 // Reusable Table Components for other parts of the app
@@ -274,7 +281,7 @@ function FilterDropdown({ onFilter }: { onFilter?: () => void }) {
 interface ItemsPerPageDropdownProps {
   currentItemsPerPage: number
   options: number[]
-  onItemsPerPageChange: (itemsPerPage: number) => void
+  onItemsPerPageChange?: (itemsPerPage: number) => void
 }
 
 function ItemsPerPageDropdown({ 
@@ -298,7 +305,7 @@ function ItemsPerPageDropdown({
   }, [])
 
   const handleOptionSelect = (option: number) => {
-    onItemsPerPageChange(option)
+    onItemsPerPageChange?.(option)
     setIsOpen(false)
   }
 
@@ -388,12 +395,51 @@ export default function Table<T>({
   itemsPerPageOptions = [25, 50, 100, 250, 500],
   onItemsPerPageChange,
   showItemsPerPageFilter = false,
+  horizontalScroll = true,
+  tableMinWidth = 'min-w-full',
+  responsiveBreakpoint = 'md'
 }: TableProps<T>) {
   const [searchQuery, setSearchQuery] = useState(searchValue || '');
   const [showImportDropdown, setShowImportDropdown] = useState(false);
 
   // Selection state when row selector enabled
   const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set())
+
+  // Responsive columns filtering
+  const getVisibleColumns = () => {
+    if (typeof window === 'undefined') return columns
+    
+    const breakpoints = {
+      sm: 640,
+      md: 768, 
+      lg: 1024,
+      xl: 1280
+    }
+    
+    const currentWidth = window.innerWidth
+    const breakpoint = breakpoints[responsiveBreakpoint]
+    
+    if (currentWidth >= breakpoint) {
+      return columns
+    }
+    
+    // On mobile, show columns based on priority and hideOnMobile flag
+    return columns
+      .filter(col => !col.hideOnMobile)
+      .sort((a, b) => (b.priority || 0) - (a.priority || 0))
+      .slice(0, 3) // Show max 3 columns on mobile
+  }
+  
+  const [visibleColumns, setVisibleColumns] = React.useState(() => getVisibleColumns())
+  
+  React.useEffect(() => {
+    const handleResize = () => {
+      setVisibleColumns(getVisibleColumns())
+    }
+    
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [columns, responsiveBreakpoint])
 
   // Sync search input with parent searchValue prop
   useEffect(() => {
@@ -457,7 +503,8 @@ export default function Table<T>({
     if (showRowSelector || showSerialNumber) {
       cols.push({
         accessor: 'sl' as any,
-        stickyLeft: true,
+        sticky: 'left',
+        priority: 10, // High priority - always show
         cell: (item: T, index?: number) => {
           const serial = (pagination ? (pagination.currentPage - 1) * pagination.itemsPerPage : 0) + (index || 0) + 1
           const rowId = String((item as any)[rowIdAccessor as string])
@@ -514,13 +561,14 @@ export default function Table<T>({
       });
     }
 
-    cols.push(...columns);
+    cols.push(...visibleColumns);
 
     if (actions && actions.length > 0) {
       cols.push({
         accessor: 'actions' as any,
         header: 'Actions',
-        stickyRight: true, // Make actions column sticky on the right
+        sticky: 'right',
+        priority: 1, // Lowest priority
         cell: (row: T) => (
           <div className="flex items-center space-x-1">
             {actions.map((action, idx) => {
@@ -552,7 +600,7 @@ export default function Table<T>({
 
     return cols;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [columns, actions, showRowSelector, showSerialNumber, data, selectedRows]);
+  }, [visibleColumns, actions, showRowSelector, showSerialNumber, data, selectedRows]);
 
   if (loading) {
     return (
@@ -714,7 +762,7 @@ export default function Table<T>({
   }
 
   return (
-    <div className="h-full flex flex-col overflow-hidden bg-white">
+    <div className={`h-full flex flex-col bg-white ${className}`}>
       {/* Modern Header */}
       <div className="bg-gradient-to-r from-white via-gray-50/80 to-white p-5 border-b border-gray-200/60 flex-shrink-0">
         <div className="flex items-center justify-between">
@@ -923,8 +971,11 @@ export default function Table<T>({
 
       {/* Table Container - Full height with internal scroll */}
       <div className="flex-1 overflow-hidden w-full relative" style={{ minHeight: '400px' }}>
-        <div className="h-full overflow-auto w-full max-w-full pb-24" style={{ minHeight: '400px' }}>
-          <table className="w-full table-auto" role="table">
+        <div className={`h-full pb-24 ${horizontalScroll ? 'overflow-auto' : 'overflow-y-auto overflow-x-hidden'} w-full`} style={{ minHeight: '400px' }}>
+          <table className="w-full" style={{ 
+            tableLayout: 'auto',
+            minWidth: 'max-content'
+          }}>
             <thead className="sticky top-0 z-10 bg-white">
               <tr className="bg-gray-50 border-b border-gray-200">
                 {(internalColumns).map((column, index) => (
@@ -932,18 +983,21 @@ export default function Table<T>({
                     key={String(column.accessor)}
                     scope="col"
                     className={`
-                      ${baseCellClass}
-                      text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap
-                      ${['tuition_fee', 'paid_amount', 'balance'].includes(String(column.accessor))
+                      px-4 py-4 text-xs font-semibold text-gray-700 uppercase tracking-wider
+                      ${column.align === 'right'
                         ? 'text-right'
+                        : column.align === 'center'
+                        ? 'text-center'
                         : 'text-left'}
                       ${index < internalColumns.length - 1 ? 'border-r border-gray-200' : ''}
-                      ${column.stickyLeft ? 'sticky left-0 z-20 bg-white' : ''}
-                      ${column.stickyRight ? 'sticky right-0 z-20 bg-white' : ''}
-                      ${column.accessor === 'sl' ? 'w-16' : ''}
-                      ${column.accessor === 'actions' ? 'w-24' : ''}
-                      ${['versions_count', 'licenses_count', 'is_active'].includes(String(column.accessor)) ? 'w-20' : ''}
+                      ${column.sticky === 'left' ? 'sticky left-0 bg-white z-20' : ''}
+                      ${column.sticky === 'right' ? 'sticky right-0 bg-white z-20' : ''}
+                      ${column.sortable ? 'cursor-pointer hover:bg-gray-100 select-none' : ''}
                     `}
+                    style={{
+                      minWidth: column.sticky ? (column.sticky === 'left' ? '80px' : '120px') : 'auto',
+                      width: column.width || 'auto'
+                    }}
                   >
                     {typeof column.header === 'function' ? column.header() : (
                       <div
@@ -1000,18 +1054,27 @@ export default function Table<T>({
                           key={`${String(column.accessor)}-${rowKey}`}
                           data-checkbox-column={column.accessor === 'sl' ? 'true' : undefined}
                           className={`
-                            ${baseCellClass}
-                            ${column.accessor === 'actions' ? 'whitespace-nowrap' : 'truncate'}
-                            ${colIndex < internalColumns.length - 1 ? '' : ''}
-                            ${column.stickyLeft ? 'sticky left-0 z-20 bg-white' : ''}
-                            ${column.stickyRight ? 'sticky right-0 z-20 bg-white' : ''}
-                            ${isRowSelected ? (column.stickyLeft || column.stickyRight ? 'bg-blue-50' : 'bg-blue-50') : (column.stickyLeft || column.stickyRight ? 'bg-white' : '')}
-                            ${column.accessor === 'sl' ? 'w-16' : ''}
-                            ${column.accessor === 'actions' ? 'w-24' : ''}
-                            ${['versions_count', 'licenses_count', 'is_active'].includes(String(column.accessor)) ? 'w-20' : ''}
+                            px-4 py-4
+                            ${column.accessor === 'actions' ? 'whitespace-nowrap' : ''}
+                            ${colIndex < internalColumns.length - 1 ? 'border-r border-gray-100' : ''}
+                            ${column.sticky === 'left' ? 'sticky left-0 bg-white z-10' : ''}
+                            ${column.sticky === 'right' ? 'sticky right-0 bg-white z-10' : ''}
+                            ${isRowSelected ? (column.sticky === 'left' || column.sticky === 'right' ? 'bg-blue-50' : 'bg-blue-50') : (column.sticky === 'left' || column.sticky === 'right' ? 'bg-white' : '')}
                           `}
+                          style={{
+                            minWidth: column.sticky ? (column.sticky === 'left' ? '80px' : '120px') : 'auto',
+                            width: column.width || 'auto'
+                          }}
                         >
-                          {content}
+                          <div className={`${
+                            column.align === 'right'
+                              ? 'text-right'
+                              : column.align === 'center'
+                              ? 'text-center'
+                              : 'text-left'
+                          }`}>
+                            {content}
+                          </div>
                         </td>
                       )
                     })}

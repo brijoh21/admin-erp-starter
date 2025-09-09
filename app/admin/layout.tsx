@@ -21,13 +21,17 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex h-screen bg-gray-50">
       <AdminSidebar />
       <main className={`
         flex-1
         transition-all
         duration-300
         bg-gray-50
+        overflow-hidden
+        h-screen
+        flex
+        flex-col
         ${isCollapsed ? 'ml-[80px]' : 'ml-[280px]'}
       `}>
         {children}

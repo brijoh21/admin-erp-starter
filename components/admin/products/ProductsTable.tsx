@@ -25,6 +25,7 @@ interface Product {
   brand?: {
     name: string
   }
+  [key: string]: unknown // Add index signature
 }
 
 interface ProductsTableProps {
@@ -245,11 +246,12 @@ export default function ProductsTable({
         </div>
       )}
 
-      <Table
+      <Table<Product>
         columns={[
           {
             accessor: 'name',
             header: 'Product',
+            priority: 9, // High priority
             cell: (product: Product) => (
               <div className="flex items-center gap-2">
                 <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -269,10 +271,11 @@ export default function ProductsTable({
           {
             accessor: 'barcode',
             header: 'Barcode',
+            priority: 7,
             cell: (product: Product) => (
               <div className="text-sm">
                 {product.barcode ? (
-                  <div className="text-gray-900 font-mono text-xs bg-gray-50 px-2 py-1 rounded border">
+                  <div className="text-gray-900 font-mono text-xs bg-gray-50 px-2 py-1 rounded border whitespace-nowrap">
                     {product.barcode}
                   </div>
                 ) : (
@@ -284,6 +287,8 @@ export default function ProductsTable({
           {
             accessor: 'price',
             header: 'Price',
+            align: 'right' as const,
+            priority: 8,
             cell: (product: Product) => (
               <div className="text-sm">
                 <div className="font-semibold text-gray-900">${product.price.toFixed(2)}</div>
@@ -294,6 +299,8 @@ export default function ProductsTable({
           {
             accessor: 'stock_quantity',
             header: 'Stock',
+            align: 'center' as const,
+            priority: 6,
             cell: (product: Product) => {
               const isLowStock = product.stock_quantity <= product.min_stock_level
               return (
@@ -312,6 +319,7 @@ export default function ProductsTable({
           {
             accessor: 'expiry_date',
             header: 'Expiry',
+            priority: 5,
             cell: (product: Product) => {
               if (!product.expiry_date) {
                 return (
@@ -330,7 +338,7 @@ export default function ProductsTable({
               
               return (
                 <div className="text-sm">
-                  <div className="text-gray-900 font-medium mb-1">
+                  <div className="text-gray-900 font-medium mb-1 whitespace-nowrap">
                     {expiryDate.toLocaleDateString()}
                   </div>
                   {isExpired && <Badge variant="error">Expired</Badge>}
@@ -343,6 +351,7 @@ export default function ProductsTable({
           {
             accessor: 'category',
             header: 'Category',
+            priority: 7,
             cell: (product: Product) => {
               const getCategoryColor = (category: string) => {
                 const colorMap: Record<string, 'blue' | 'purple' | 'success' | 'orange' | 'error' | 'pink' | 'info' | 'warning' | 'gray'> = {
@@ -368,6 +377,8 @@ export default function ProductsTable({
           {
             accessor: 'brand_id',
             header: 'Brand',
+            priority: 4,
+            hideOnMobile: true,
             cell: (product: Product) => (
               <div className="text-sm">
                 {product.brand?.name ? (
@@ -381,6 +392,8 @@ export default function ProductsTable({
           {
             accessor: 'supplier',
             header: 'Supplier',
+            hideOnMobile: true,
+            priority: 3,
             cell: (product: Product) => (
               <div className="text-sm">
                 {product.supplier ? (
@@ -394,6 +407,8 @@ export default function ProductsTable({
           {
             accessor: 'is_active',
             header: 'Status',
+            priority: 4,
+            align: 'center' as const,
             cell: (product: Product) => (
               <Badge variant={product.is_active ? 'active' : 'inactive'}>
                 {product.is_active ? 'Active' : 'Inactive'}
@@ -453,6 +468,8 @@ export default function ProductsTable({
           }
         ]}
         emptyMessage="No products available. Add your first inventory product to get started."
+        horizontalScroll={true}
+        responsiveBreakpoint="lg"
       />
     </>
   )
