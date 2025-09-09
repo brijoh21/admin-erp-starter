@@ -72,22 +72,26 @@ export default function LoginPage() {
       {/* Background Pattern */}
       <div className="absolute inset-0 z-0 opacity-50">
         <div className="absolute inset-0" style={{ 
-          backgroundImage: 'radial-gradient(circle at 1px 1px, #10b981 1px, transparent 0)',
+          backgroundImage: 'radial-gradient(circle at 1px 1px, #16a34a 1px, transparent 0)',
           backgroundSize: '40px 40px'
         }}></div>
       </div>
 
       {/* Content */}
-      <div className="relative w-full max-w-md px-6 py-12 bg-white/70 backdrop-blur-xl rounded-lg shadow-xl border border-white/20">
-        {/* Logo and Title */}
-        <div className="text-center mb-8">
-          <div className="flex justify-center mb-4">
-            <div className="h-16 w-16 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center shadow-lg transform -rotate-6 hover:rotate-0 transition-transform duration-300">
-              <File className="h-8 w-8 text-white" />
+      <div className="relative w-full max-w-lg px-6 py-8 bg-white/70 backdrop-blur-xl rounded-lg shadow-xl border border-white/20">
+        {/* Logo and Dynamic Title */}
+        <div className="text-center mb-6">
+          <div className="flex justify-center mb-3">
+            <div className="h-12 w-12 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center shadow-lg">
+              <File className="h-6 w-6 text-white" />
             </div>
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Welcome Back!</h2>
-          <p className="text-gray-600">Sign in to your account to continue</p>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">
+            ERP Admin Portal
+          </h1>
+          <p className="text-gray-600 text-sm">
+            Comprehensive Enterprise Resource Planning System
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
