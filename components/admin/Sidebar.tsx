@@ -19,7 +19,10 @@ import {
   CreditCard,
   GridFour,
   Sliders,
-  Crown
+  Crown,
+  Translate,
+  Users,
+  Shield
 } from 'phosphor-react'
 import { useSidebar } from '@/contexts/SidebarContext'
 
@@ -143,6 +146,35 @@ export default function Sidebar() {
           iconColor: 'text-gray-600',
           bgColor: 'bg-gray-50',
           activeBg: 'bg-gray-600'
+        }
+      ]
+    },
+    {
+      title: 'SYSTEM MANAGEMENT',
+      items: [
+        {
+          name: 'Users',
+          path: '/admin/users',
+          icon: Users,
+          iconColor: 'text-blue-600',
+          bgColor: 'bg-blue-50',
+          activeBg: 'bg-blue-600'
+        },
+        {
+          name: 'Roles',
+          path: '/admin/roles',
+          icon: Shield,
+          iconColor: 'text-indigo-600',
+          bgColor: 'bg-indigo-50',
+          activeBg: 'bg-indigo-600'
+        },
+        {
+          name: 'Languages',
+          path: '/admin/languages',
+          icon: Translate,
+          iconColor: 'text-purple-600',
+          bgColor: 'bg-purple-50',
+          activeBg: 'bg-purple-600'
         }
       ]
     }
