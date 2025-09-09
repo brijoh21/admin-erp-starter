@@ -1,11 +1,24 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { SidebarProvider } from '@/contexts/SidebarContext'
 import AdminSidebar from '@/components/admin/Sidebar'
 import { useSidebar } from '@/contexts/SidebarContext'
 
 function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const { isCollapsed } = useSidebar()
+  const pathname = usePathname()
+  
+  // Don't show sidebar on login page
+  const isLoginPage = pathname === '/admin/login'
+
+  if (isLoginPage) {
+    return (
+      <div className="min-h-screen bg-white">
+        {children}
+      </div>
+    )
+  }
 
   return (
     <div className="flex min-h-screen bg-gray-50">

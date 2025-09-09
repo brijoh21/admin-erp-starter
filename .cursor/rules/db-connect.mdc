@@ -1,0 +1,49 @@
+---
+alwaysApply: true
+---
+Acces my remote db this way
+
+psql 'postgresql://postgres.keuhsbyqxdgodysxhuul:tPzBysHOIvROpiJ3@aws-1-eu-west-1.pooler.supabase.com:6543/postgres' -c "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY table_name;"
+
+NEVER ATTEMP TO CHANGE THE DESIGN !
+
+Reference project : Use this /Users/bws/git-projects/core-projects/envato-market for design reference to keep consitency.
+
+
+Project structure :
+
+0. Always start by creating the admin (with super admin role) user in supabase (super@admin.com) and pass (admin123) and the Cashier (cashier@user.com) and pass (cashier123) bcrypt encrypted.
+
+1. All pages (apart of the dashboard) should be structure as follow : Page, page table, Page sidebar for action column. For example : I have a product page, so i have to create a productsTable component using the (table component), then the CTA button on the table component should reflect the action and should have the a sidebar for that. If i want to edit and save, it should be possible. 
+
+2. Every page in the admin should have the dashboard header and it should be sticky. 
+
+3. The table of each page should be attached to the sidebar and the dashoboard header as in the reference project. Make sure the pagination container is always sticky at the bottom as in the reference project
+
+4. Before creating any page or component, make sure we don't have it, and check if we have something similar in the reference project, the use the cp (copy command) to copy it from the reference project folder to this project and just update it to match our project.
+
+5. Before creating a table in the remote db, always check and make sure it doesnt exist or if there isn't any similar table yet. 
+
+6. We have these : Badge (to be use in the table for payment method and status), BaseSidebar (to be use so the sidebar are consistent). 
+
+7. Always check the console for errors to make sure there are none left behind. 
+
+8. Use supabase auth, create user roles there, and implement a user sessions for authentication, after 30 min of inactivity, the user is auto logged out. 
+
+9. In the table use avatar to display user or customer info (Name and email). 
+
+10. Create a supabase bucket for the upload of product images. 
+
+11. Use the outfit font from the fonts folder for this project. 
+
+12. Use the env.local always
+
+13. The roles should be attached to the menu in the side bar. For example the admin can create a cashier and decide to give him access just to product page with (Read, Write, Delete) or vice versa. He choose what page the cashier can access with what priviledges. 
+
+14. Make sure all pages have appropriate description and meta titles. 
+
+15. The links should be : admin/login, admin/dashboard, admin/products etc...
+
+16. Make sure RLS policies are well implemented. Authenticated users should have the necessary access. Make sure all pages load fast, so add INDEXes in the db, don't add any custom loading animation, only keep the default squeleton loader of the table component. 
+
+17. It should be multiple language, so for that, check the /Users/bws/git-projects/core-projects/bhrms how the language page is manange and how the structure of the page is. 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import DashboardHeader from '@/components/common/DashboardHeader'
+import DashboardHeader from '@/components/admin/DashboardHeader'
 import { Building2, User, Lock } from 'lucide-react'
 import Image from 'next/image'
 

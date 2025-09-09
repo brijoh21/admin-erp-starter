@@ -1,0 +1,349 @@
+'use client'
+
+import React, { useState, useEffect } from 'react'
+import { Edit, Trash2, Eye, Package } from 'lucide-react'
+import Table from '../../common/Table'
+import { Badge } from '../../ui/Badge'
+// Database operations moved to API routes
+
+interface Product {
+  id: string
+  name: string
+  sku: string
+  description: string | null
+  price: number
+  cost_price: number
+  stock_quantity: number
+  min_stock_level: number
+  expiry_date: string | null
+  category: string
+  supplier: string | null
+  is_active: boolean
+  created_at: string
+}
+
+interface ProductsTableProps {
+  onAddProduct: () => void
+  onEditProduct: (product: Product) => void
+  onDeleteProduct: (product: Product) => void
+  onViewProduct: (product: Product) => void
+}
+
+export default function ProductsTable({ 
+  onAddProduct, 
+  onEditProduct, 
+  onDeleteProduct, 
+  onViewProduct 
+}: ProductsTableProps) {
+  const [products, setProducts] = useState<Product[]>([])
+  const [filteredProducts, setFilteredProducts] = useState<Product[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set())
+
+  useEffect(() => {
+    fetchProducts()
+  }, [])
+
+  const fetchProducts = async () => {
+    try {
+      setLoading(true)
+      setError(null)
+      
+      const response = await fetch('/api/admin/products', {
+        credentials: 'include'
+      })
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch products')
+      }
+      
+      const data = await response.json()
+      
+      if (data.success) {
+        setProducts(data.products)
+        setFilteredProducts(data.products)
+      } else {
+        throw new Error(data.error || 'Failed to load products')
+      }
+    } catch (error) {
+      console.error('Error fetching products:', error)
+      setError('Failed to load products')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleDeleteProduct = async (product: Product) => {
+    if (!confirm(`Are you sure you want to delete "${product.name}"? This will also delete all versions and licenses.`)) {
+      return
+    }
+
+    try {
+      const response = await fetch(`/api/admin/products/${product.id}`, {
+        method: 'DELETE',
+        credentials: 'include'
+      })
+      
+      if (!response.ok) {
+        throw new Error('Failed to delete product')
+      }
+      
+      const data = await response.json()
+      
+      if (data.success) {
+        // Refresh the products list
+        await fetchProducts()
+        // Call the parent handler for any additional logic
+        onDeleteProduct(product)
+      } else {
+        throw new Error(data.error || 'Failed to delete product')
+      }
+    } catch (error) {
+      console.error('Error deleting product:', error)
+      alert('Failed to delete product')
+    }
+  }
+
+  // Search functionality
+  const handleSearch = (query: string) => {
+    setSearchQuery(query)
+    if (!query.trim()) {
+      setFilteredProducts(products)
+      return
+    }
+
+    const filtered = products.filter(product =>
+      product.name.toLowerCase().includes(query.toLowerCase()) ||
+      product.sku.toLowerCase().includes(query.toLowerCase()) ||
+      product.category.toLowerCase().includes(query.toLowerCase()) ||
+      (product.supplier && product.supplier.toLowerCase().includes(query.toLowerCase()))
+    )
+    setFilteredProducts(filtered)
+  }
+
+  // Selection handling
+  const handleSelectionChange = (selected: Set<string>) => {
+    setSelectedRows(selected)
+  }
+
+  // Bulk actions
+  const handleBulkDelete = async () => {
+    if (selectedRows.size === 0) return
+    
+    const selectedProducts = filteredProducts.filter(p => selectedRows.has(p.id))
+    const confirmMessage = `Are you sure you want to delete ${selectedProducts.length} product(s)? This will also delete all versions and licenses.`
+    
+    if (!confirm(confirmMessage)) return
+
+    try {
+      // Delete each selected product
+      for (const product of selectedProducts) {
+        await fetch(`/api/admin/products/${product.id}`, {
+          method: 'DELETE',
+          credentials: 'include'
+        })
+      }
+      
+      // Refresh the products list
+      await fetchProducts()
+      setSelectedRows(new Set())
+    } catch (error) {
+      console.error('Error deleting products:', error)
+      alert('Failed to delete some products')
+    }
+  }
+
+
+  return (
+    <>
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4 m-6">
+          <p className="text-red-800">{error}</p>
+          <button 
+            onClick={fetchProducts}
+            className="mt-2 text-red-600 hover:text-red-800 underline"
+          >
+            Try again
+          </button>
+        </div>
+      )}
+
+      <Table
+        columns={[
+          {
+            accessor: 'name',
+            header: 'Product',
+            cell: (product: Product) => (
+              <div className="flex items-center gap-2">
+                <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <Package className="h-5 w-5 text-blue-600" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-medium text-gray-900 truncate" title={product.name}>
+                    {product.name}
+                  </div>
+                  <div className="text-sm text-gray-500 truncate" title={`SKU: ${product.sku}`}>
+                    SKU: {product.sku}
+                  </div>
+                </div>
+              </div>
+            )
+          },
+          {
+            accessor: 'category',
+            header: 'Category',
+            cell: (product: Product) => {
+              const getCategoryColor = (category: string) => {
+                const colorMap: Record<string, 'blue' | 'purple' | 'green' | 'orange' | 'red' | 'pink' | 'gray'> = {
+                  'Electronics': 'blue',
+                  'Clothing': 'purple', 
+                  'Food & Beverages': 'green',
+                  'Books': 'orange',
+                  'Sports': 'red',
+                  'Home & Garden': 'pink',
+                  'Health & Beauty': 'info',
+                  'Toys': 'warning'
+                }
+                return colorMap[category] || 'gray'
+              }
+              
+              return (
+                <div className="text-sm">
+                  <Badge variant={getCategoryColor(product.category)}>{product.category}</Badge>
+                </div>
+              )
+            }
+          },
+          {
+            accessor: 'price',
+            header: 'Price',
+            cell: (product: Product) => (
+              <div className="text-sm">
+                <div className="font-semibold text-gray-900">${product.price.toFixed(2)}</div>
+                <div className="text-xs text-gray-500">Cost: ${product.cost_price.toFixed(2)}</div>
+              </div>
+            )
+          },
+          {
+            accessor: 'stock_quantity',
+            header: 'Stock',
+            cell: (product: Product) => {
+              const isLowStock = product.stock_quantity <= product.min_stock_level
+              return (
+                <div className="text-center">
+                  <div className={`text-lg font-semibold ${isLowStock ? 'text-red-600' : 'text-gray-900'}`}>
+                    {product.stock_quantity}
+                  </div>
+                  <div className="text-xs text-gray-500">Min: {product.min_stock_level}</div>
+                  {isLowStock && (
+                    <div className="text-xs text-red-500 font-medium">Low Stock</div>
+                  )}
+                </div>
+              )
+            }
+          },
+          {
+            accessor: 'expiry_date',
+            header: 'Expiry',
+            cell: (product: Product) => {
+              if (!product.expiry_date) {
+                return (
+                  <div className="text-sm">
+                    <Badge variant="gray">No expiry</Badge>
+                  </div>
+                )
+              }
+              
+              const expiryDate = new Date(product.expiry_date)
+              const today = new Date()
+              const daysUntilExpiry = Math.ceil((expiryDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
+              
+              const isExpired = daysUntilExpiry < 0
+              const isExpiringSoon = daysUntilExpiry >= 0 && daysUntilExpiry <= 30
+              
+              return (
+                <div className="text-sm">
+                  <div className="text-gray-900 font-medium mb-1">
+                    {expiryDate.toLocaleDateString()}
+                  </div>
+                  {isExpired && <Badge variant="error">Expired</Badge>}
+                  {isExpiringSoon && !isExpired && <Badge variant="warning">Expires soon</Badge>}
+                  {!isExpired && !isExpiringSoon && <Badge variant="success">Good</Badge>}
+                </div>
+              )
+            }
+          },
+          {
+            accessor: 'supplier',
+            header: 'Supplier',
+            cell: (product: Product) => (
+              <div className="text-sm">
+                {product.supplier ? (
+                  <div className="text-gray-900 font-medium">{product.supplier}</div>
+                ) : (
+                  <Badge variant="gray">No supplier</Badge>
+                )}
+              </div>
+            )
+          },
+          {
+            accessor: 'is_active',
+            header: 'Status',
+            cell: (product: Product) => (
+              <Badge variant={product.is_active ? 'active' : 'inactive'}>
+                {product.is_active ? 'Active' : 'Inactive'}
+              </Badge>
+            )
+          }
+        ]}
+        data={filteredProducts}
+        searchValue={searchQuery}
+        onSearch={handleSearch}
+        showRowSelector={true}
+        rowIdAccessor="id"
+        onSelectionChange={handleSelectionChange}
+        loading={loading}
+        showAddButton={true}
+        onAdd={onAddProduct}
+        addButtonLabel="Add Product"
+        showSerialNumber={true}
+        customActionButton={selectedRows.size > 0 ? {
+          label: `Delete Selected (${selectedRows.size})`,
+          onClick: handleBulkDelete,
+          actionType: 'checkout' as const,
+          icon: <Trash2 className="h-4 w-4" />
+        } : undefined}
+        pagination={{
+          currentPage: 1,
+          totalPages: 1,
+          totalItems: filteredProducts.length,
+          itemsPerPage: 25,
+          onPageChange: () => {}
+        }}
+        actions={[
+          {
+            icon: <Eye className="h-4 w-4" />,
+            label: 'View Details',
+            onClick: onViewProduct,
+            color: 'text-blue-600 hover:text-blue-900'
+          },
+          {
+            icon: <Edit className="h-4 w-4" />,
+            label: 'Edit',
+            onClick: onEditProduct,
+            color: 'text-green-600 hover:text-green-900'
+          },
+          {
+            icon: <Trash2 className="h-4 w-4" />,
+            label: 'Delete',
+            onClick: handleDeleteProduct,
+            color: 'text-red-600 hover:text-red-900'
+          }
+        ]}
+        emptyMessage="No products available. Add your first inventory product to get started."
+      />
+    </>
+  )
+}

@@ -1,0 +1,102 @@
+'use client'
+
+import React, { useState, useEffect } from 'react'
+import dynamic from 'next/dynamic'
+import DashboardHeader from '@/components/admin/DashboardHeader'
+
+// Dynamically import components to avoid SSR issues
+const ProductsTable = dynamic(() => import('@/components/admin/products/ProductsTable'), {
+  ssr: false,
+  loading: () => <div className="flex items-center justify-center h-64">Loading products...</div>
+})
+
+const AddProductSidebar = dynamic(() => import('@/components/admin/products/AddProductSidebar'), {
+  ssr: false
+})
+
+interface Product {
+  id: string
+  name: string
+  sku: string
+  description: string | null
+  price: number
+  cost_price: number
+  stock_quantity: number
+  min_stock_level: number
+  expiry_date: string | null
+  category: string
+  supplier: string | null
+  is_active: boolean
+  created_at: string
+}
+
+export default function ProductsPage() {
+  const [isAddSidebarOpen, setIsAddSidebarOpen] = useState(false)
+  const [refreshTrigger, setRefreshTrigger] = useState(0)
+  const [isMounted, setIsMounted] = useState(false)
+
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
+
+  const handleAddProduct = () => {
+    setIsAddSidebarOpen(true)
+  }
+
+  const handleEditProduct = (product: Product) => {
+    console.log('Edit product:', product)
+    // TODO: Implement edit functionality
+  }
+
+  const handleDeleteProduct = (product: Product) => {
+    console.log('Delete product:', product)
+    // TODO: Implement delete confirmation modal
+  }
+
+  const handleViewProduct = (product: Product) => {
+    console.log('View product:', product)
+    // TODO: Navigate to product details page
+  }
+
+  const handleProductAdded = () => {
+    setRefreshTrigger(prev => prev + 1)
+  }
+
+  if (!isMounted) {
+    return (
+      <div className="h-screen flex flex-col bg-white">
+        <DashboardHeader 
+          title="Products" 
+          subtitle="Manage your inventory products, pricing, and stock levels"
+        />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-gray-500">Loading...</div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="h-screen flex flex-col bg-white">
+      <DashboardHeader 
+        title="Products" 
+        subtitle="Manage your inventory products, pricing, and stock levels"
+      />
+      
+      <div className="flex-1 overflow-hidden">
+        <ProductsTable
+          onAddProduct={handleAddProduct}
+          onEditProduct={handleEditProduct}
+          onDeleteProduct={handleDeleteProduct}
+          onViewProduct={handleViewProduct}
+        />
+      </div>
+
+      <AddProductSidebar
+        isOpen={isAddSidebarOpen}
+        onClose={() => setIsAddSidebarOpen(false)}
+        onProductAdded={handleProductAdded}
+      />
+    </div>
+  )
+}

@@ -7,18 +7,18 @@ import {
   CaretLeft,
   CaretRight,
   MagnifyingGlass,
-  FileText,
-  ListChecks,
-  CreditCard,
-  ChatCircle,
-  Folder,
+  House,
+  Package,
   Storefront,
-  CheckCircle,
-  PlusCircle,
-  Key,
-  Activity,
-  GitBranch,
-  CalendarCheck
+  ShoppingCart,
+  Receipt,
+  ChartBar,
+  Gear,
+  Archive,
+  Calendar,
+  CreditCard,
+  GridFour,
+  Sliders
 } from 'phosphor-react'
 import { useSidebar } from '@/contexts/SidebarContext'
 
@@ -38,105 +38,102 @@ export default function Sidebar() {
 
   const menuItems = [
     {
-      title: 'UI COMPONENTS',
+      title: 'DASHBOARD',
       items: [
         {
-          name: 'Buttons',
-          path: '/admin/buttons',
-          icon: PlusCircle,
+          name: 'Dashboard',
+          path: '/admin/dashboard',
+          icon: House,
+          iconColor: 'text-green-600',
+          bgColor: 'bg-green-50',
+          activeBg: 'bg-green-600'
+        }
+      ]
+    },
+    {
+      title: 'INVENTORY MANAGEMENT',
+      items: [
+        {
+          name: 'Products',
+          path: '/admin/products',
+          icon: Package,
           iconColor: 'text-blue-600',
           bgColor: 'bg-blue-50',
           activeBg: 'bg-blue-600'
         },
         {
-          name: 'Checkbox',
-          path: '/admin/checkbox',
-          icon: CheckCircle,
-          iconColor: 'text-green-600',
-          bgColor: 'bg-green-50',
-          activeBg: 'bg-green-600'
-        },
-        {
-          name: 'Modern Input',
-          path: '/admin/input',
-          icon: Key,
+          name: 'Categories',
+          path: '/admin/categories',
+          icon: GridFour,
           iconColor: 'text-purple-600',
           bgColor: 'bg-purple-50',
           activeBg: 'bg-purple-600'
         },
         {
-          name: 'Cards',
-          path: '/admin/cards',
-          icon: CreditCard,
-          iconColor: 'text-orange-600',
-          bgColor: 'bg-orange-50',
-          activeBg: 'bg-orange-600'
-        }
-      ]
-    },
-    {
-      title: 'FORM ELEMENTS',
-      items: [
-        {
-          name: 'Select Dropdown',
-          path: '/admin/select',
-          icon: ListChecks,
+          name: 'Variants',
+          path: '/admin/variants',
+          icon: Sliders,
           iconColor: 'text-indigo-600',
           bgColor: 'bg-indigo-50',
           activeBg: 'bg-indigo-600'
         },
         {
-          name: 'Toggle Switch',
-          path: '/admin/toggle',
-          icon: GitBranch,
-          iconColor: 'text-teal-600',
-          bgColor: 'bg-teal-50',
-          activeBg: 'bg-teal-600'
-        },
-        {
-          name: 'File Upload',
-          path: '/admin/upload',
-          icon: Folder,
-          iconColor: 'text-pink-600',
-          bgColor: 'bg-pink-50',
-          activeBg: 'bg-pink-600'
-        },
-        {
-          name: 'Date Picker',
-          path: '/admin/datepicker',
-          icon: CalendarCheck,
-          iconColor: 'text-cyan-600',
-          bgColor: 'bg-cyan-50',
-          activeBg: 'bg-cyan-600'
+          name: 'Inventory',
+          path: '/admin/inventory',
+          icon: Archive,
+          iconColor: 'text-green-600',
+          bgColor: 'bg-green-50',
+          activeBg: 'bg-green-600'
         }
       ]
     },
     {
-      title: 'LAYOUT & NAVIGATION',
+      title: 'SALES & PURCHASE',
       items: [
         {
-          name: 'Tables',
-          path: '/admin/tables',
-          icon: FileText,
-          iconColor: 'text-emerald-600',
-          bgColor: 'bg-emerald-50',
-          activeBg: 'bg-emerald-600'
+          name: 'POS Sales',
+          path: '/admin/pos',
+          icon: Storefront,
+          iconColor: 'text-purple-600',
+          bgColor: 'bg-purple-50',
+          activeBg: 'bg-purple-600'
         },
         {
-          name: 'Modal & Dialog',
-          path: '/admin/modal',
-          icon: ChatCircle,
-          iconColor: 'text-violet-600',
-          bgColor: 'bg-violet-50',
-          activeBg: 'bg-violet-600'
+          name: 'Purchase Orders',
+          path: '/admin/purchases',
+          icon: ShoppingCart,
+          iconColor: 'text-orange-600',
+          bgColor: 'bg-orange-50',
+          activeBg: 'bg-orange-600'
         },
         {
-          name: 'Charts',
-          path: '/admin/charts',
-          icon: Activity,
-          iconColor: 'text-red-600',
-          bgColor: 'bg-red-50',
-          activeBg: 'bg-red-600'
+          name: 'Invoices',
+          path: '/admin/invoices',
+          icon: Receipt,
+          iconColor: 'text-indigo-600',
+          bgColor: 'bg-indigo-50',
+          activeBg: 'bg-indigo-600'
+        }
+      ]
+    },
+    {
+      title: 'REPORTS & SETTINGS',
+      items: [
+        {
+          name: 'Sales Reports',
+          path: '/admin/reports',
+          icon: ChartBar,
+          iconColor: 'text-amber-600',
+          bgColor: 'bg-amber-50',
+          activeBg: 'bg-amber-600'
+        },
+        {
+          name: 'Settings',
+          path: '/admin/settings',
+          icon: Gear,
+          iconColor: 'text-gray-600',
+          bgColor: 'bg-gray-50',
+          activeBg: 'bg-gray-600'
         }
       ]
     }
@@ -159,8 +156,8 @@ export default function Sidebar() {
                 <div className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 bg-green-400 rounded-full border border-white animate-pulse" />
               </div>
               <div>
-                <span className="text-base font-semibold text-gray-900">Admin Dashboard</span>
-                <div className="text-[10px] text-gray-500 font-medium leading-none">Startup Template</div>
+                <span className="text-base font-semibold text-gray-900">Sales ERP</span>
+                <div className="text-[10px] text-gray-500 font-medium leading-none">Business Management</div>
               </div>
             </div>
           )}
@@ -307,8 +304,8 @@ export default function Sidebar() {
         <div className="p-3 border-t border-gray-200">
           {!isCollapsed ? (
             <div className="text-center">
-              <div className="text-[10px] text-gray-500">© 2024 Admin Dashboard</div>
-              <div className="text-[8px] text-gray-400">Startup Template</div>
+              <div className="text-[10px] text-gray-500">© 2024 Sales ERP</div>
+              <div className="text-[8px] text-gray-400">Business Management</div>
             </div>
           ) : (
             <div className="h-1.5 w-1.5 bg-green-400 rounded-full mx-auto animate-pulse" />
