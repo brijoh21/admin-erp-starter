@@ -13,6 +13,10 @@ export default {
         'red-hat': ['var(--font-red-hat)', 'system-ui', 'sans-serif'],
         'outfit': ['var(--font-outfit)', 'system-ui', 'sans-serif'],
         'author': ['var(--font-author)', 'system-ui', 'sans-serif'],
+        'work-sans': ['var(--font-work-sans)', 'system-ui', 'sans-serif'],
+        'roundo': ['var(--font-roundo)', 'system-ui', 'sans-serif'],
+        'khand': ['var(--font-khand)', 'system-ui', 'sans-serif'],
+        'jetbrains-mono': ['var(--font-jetbrains-mono)', 'Consolas', 'Monaco', 'monospace'],
       },
       colors: {
         background: "var(--background)",

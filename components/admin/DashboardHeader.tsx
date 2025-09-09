@@ -418,9 +418,9 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
 
           {/* Font Dropdown */}
           {isFontOpen && (
-            <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl border border-gray-100 z-50 overflow-hidden
+            <div className="absolute right-0 mt-2 w-64 bg-white rounded-lg shadow-xl border border-gray-100 z-50 overflow-hidden
               animate-in slide-in-from-top-2 duration-200">
-              <div className="p-2">
+              <div className="p-2 max-h-80 overflow-y-auto">
                 <button
                   onClick={() => {
                     setFont('red-hat')
@@ -462,6 +462,62 @@ export default function DashboardHeader({ title, subtitle }: DashboardHeaderProp
                 >
                   <div className="font-author font-medium text-sm">Author</div>
                   <div className="font-author text-xs text-gray-500 mt-1">The quick brown fox jumps</div>
+                </button>
+                <button
+                  onClick={() => {
+                    setFont('work-sans')
+                    setIsFontOpen(false)
+                  }}
+                  className={`w-full text-left px-3 py-3 rounded-md transition-colors ${
+                    currentFont === 'work-sans'
+                      ? 'bg-gray-50 text-gray-900'
+                      : 'text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  <div className="font-work-sans font-medium text-sm">Work Sans</div>
+                  <div className="font-work-sans text-xs text-gray-500 mt-1">The quick brown fox jumps</div>
+                </button>
+                <button
+                  onClick={() => {
+                    setFont('roundo')
+                    setIsFontOpen(false)
+                  }}
+                  className={`w-full text-left px-3 py-3 rounded-md transition-colors ${
+                    currentFont === 'roundo'
+                      ? 'bg-gray-50 text-gray-900'
+                      : 'text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  <div className="font-roundo font-medium text-sm">Roundo</div>
+                  <div className="font-roundo text-xs text-gray-500 mt-1">The quick brown fox jumps</div>
+                </button>
+                <button
+                  onClick={() => {
+                    setFont('khand')
+                    setIsFontOpen(false)
+                  }}
+                  className={`w-full text-left px-3 py-3 rounded-md transition-colors ${
+                    currentFont === 'khand'
+                      ? 'bg-gray-50 text-gray-900'
+                      : 'text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  <div className="font-khand font-medium text-sm">Khand</div>
+                  <div className="font-khand text-xs text-gray-500 mt-1">The quick brown fox jumps</div>
+                </button>
+                <button
+                  onClick={() => {
+                    setFont('jetbrains-mono')
+                    setIsFontOpen(false)
+                  }}
+                  className={`w-full text-left px-3 py-3 rounded-md transition-colors ${
+                    currentFont === 'jetbrains-mono'
+                      ? 'bg-gray-50 text-gray-900'
+                      : 'text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  <div className="font-jetbrains-mono font-medium text-sm">JetBrains Mono</div>
+                  <div className="font-jetbrains-mono text-xs text-gray-500 mt-1">The quick brown fox jumps</div>
                 </button>
               </div>
             </div>
