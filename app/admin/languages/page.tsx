@@ -1,46 +1,141 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
+import dynamic from 'next/dynamic'
 import AdminPageLayout from '@/components/admin/shared/AdminPageLayout'
-import LanguagesTable from '@/components/admin/languages/LanguagesTable'
-import AddLanguageSidebar from '@/components/admin/languages/AddLanguageSidebar'
+
+// Dynamically import components to avoid SSR issues
+const TranslationsTable = dynamic(() => import('@/components/admin/languages/TranslationsTable'), {
+  ssr: false,
+  loading: () => <div className="flex items-center justify-center h-64">Loading translations...</div>
+})
+
+const AddLanguageSidebar = dynamic(() => import('@/components/admin/languages/AddLanguageSidebar'), {
+  ssr: false
+})
+const LanguagesTable = dynamic(() => import('@/components/admin/languages/LanguagesTable'), {
+  ssr: false,
+  loading: () => <div className="flex items-center justify-center h-64">Loading languages...</div>
+})
+
+interface Product {
+  id: string
+  name: string
+  sku: string
+  barcode: string | null
+  description: string | null
+  price: number
+  cost_price: number
+  stock_quantity: number
+  min_stock_level: number
+  expiry_date: string | null
+  category: string
+  supplier: string | null
+  brand_id: string | null
+  is_active: boolean
+  created_at: string
+  brand?: {
+    name: string
+  }
+  [key: string]: unknown // Add index signature
+}
 
 export default function LanguagesPage() {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [editingLanguage, setEditingLanguage] = useState<any>(null)
+  const [activeTab, setActiveTab] = useState<'translations' | 'languages'>('translations')
+  const [isAddSidebarOpen, setIsAddSidebarOpen] = useState(false)
+  const [editingLanguage, setEditingLanguage] = useState<any | null>(null)
+  const [refreshTrigger, setRefreshTrigger] = useState(0)
+  const [isMounted, setIsMounted] = useState(false)
+
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
 
   const handleAddLanguage = () => {
     setEditingLanguage(null)
-    setSidebarOpen(true)
+    setIsAddSidebarOpen(true)
   }
 
   const handleEditLanguage = (language: any) => {
     setEditingLanguage(language)
-    setSidebarOpen(true)
+    setIsAddSidebarOpen(true)
+  }
+
+  const handleLanguageAdded = () => {
+    setIsAddSidebarOpen(false)
+    setEditingLanguage(null)
+    setRefreshTrigger(prev => prev + 1)
   }
 
   const handleCloseSidebar = () => {
-    setSidebarOpen(false)
+    setIsAddSidebarOpen(false)
     setEditingLanguage(null)
+  }
+
+  if (!isMounted) {
+    return (
+      <AdminPageLayout
+        title="Internationalization & Translations" 
+        subtitle="Manage multi-language support, translate interface elements, and configure regional settings for global operations."
+      >
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-gray-500">Loading...</div>
+        </div>
+      </AdminPageLayout>
+    )
   }
 
   return (
     <AdminPageLayout
-      title="Language Settings"
+      title="Internationalization & Translations" 
       subtitle="Manage multi-language support, translate interface elements, and configure regional settings for global operations."
+      hasExtraHeader={true}
       sidebar={
-        sidebarOpen && (
-          <AddLanguageSidebar
-            language={editingLanguage}
-            onClose={handleCloseSidebar}
-          />
-        )
+        <AddLanguageSidebar
+          isOpen={isAddSidebarOpen}
+          onClose={handleCloseSidebar}
+          onLanguageAdded={handleLanguageAdded}
+          language={editingLanguage || undefined}
+        />
       }
     >
-      <LanguagesTable
-        onAddLanguage={handleAddLanguage}
-        onEditLanguage={handleEditLanguage}
-      />
+      {/* Tabs below header */}
+      <div className="bg-white border-b border-gray-200 flex-shrink-0">
+        <div className="flex overflow-x-auto scrollbar-hide -mb-px px-6">
+          <button
+            onClick={() => setActiveTab('translations')}
+            className={`flex items-center gap-2 px-6 py-4 text-sm font-medium border-b-2 transition-all duration-200 whitespace-nowrap flex-shrink-0 ${
+              activeTab === 'translations'
+                ? 'border-blue-500 text-blue-600 bg-blue-50'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            }`}
+          >
+            <span>Translations</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('languages')}
+            className={`flex items-center gap-2 px-6 py-4 text-sm font-medium border-b-2 transition-all duration-200 whitespace-nowrap flex-shrink-0 ${
+              activeTab === 'languages'
+                ? 'border-blue-500 text-blue-600 bg-blue-50'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            }`}
+          >
+            <span>Languages</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Table content - now properly managed by AdminPageLayout */}
+      <div className="flex-1 overflow-hidden">
+        {activeTab === 'translations' ? (
+          <TranslationsTable />
+        ) : (
+          <LanguagesTable
+            onAddLanguage={handleAddLanguage}
+            onEditLanguage={handleEditLanguage}
+          />
+        )}
+      </div>
     </AdminPageLayout>
   )
 }

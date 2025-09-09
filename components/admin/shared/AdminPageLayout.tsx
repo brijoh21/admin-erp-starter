@@ -9,6 +9,7 @@ interface AdminPageLayoutProps {
   children: React.ReactNode
   sidebar?: React.ReactNode
   className?: string
+  hasExtraHeader?: boolean // For pages with tabs or extra header content
 }
 
 export default function AdminPageLayout({ 
@@ -16,7 +17,8 @@ export default function AdminPageLayout({
   subtitle, 
   children, 
   sidebar,
-  className = ''
+  className = '',
+  hasExtraHeader = false
 }: AdminPageLayoutProps) {
   return (
     <div className={`h-screen flex flex-col bg-white ${className}`}>
@@ -29,8 +31,14 @@ export default function AdminPageLayout({
       {/* Table Container - Proper structure for auto-sizing tables */}
       <div className="flex-1 overflow-hidden">
         <div className="h-full flex flex-col">
-          <div className="flex-1 overflow-hidden">
-            {children}
+          <div className={`flex-1 overflow-hidden ${hasExtraHeader ? 'relative' : ''}`}>
+            {hasExtraHeader ? (
+              <div className="h-full flex flex-col">
+                {children}
+              </div>
+            ) : (
+              children
+            )}
           </div>
         </div>
       </div>

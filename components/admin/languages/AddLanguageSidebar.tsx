@@ -17,11 +17,13 @@ interface Language {
 }
 
 interface AddLanguageSidebarProps {
+  isOpen?: boolean
   language?: Language | null
   onClose: () => void
+  onLanguageAdded?: () => void
 }
 
-export default function AddLanguageSidebar({ language, onClose }: AddLanguageSidebarProps) {
+export default function AddLanguageSidebar({ isOpen = true, language, onClose, onLanguageAdded }: AddLanguageSidebarProps) {
   const [formData, setFormData] = useState({
     code: '',
     name: '',
@@ -137,9 +139,11 @@ export default function AddLanguageSidebar({ language, onClose }: AddLanguageSid
       title={isEditing ? 'Edit Language' : 'Add New Language'}
       subtitle={isEditing ? 'Update language settings and translations' : 'Add a new language to your system'}
       onClose={onClose}
+      onSubmit={handleSubmit}
+      isSubmitting={loading}
       className="w-[600px]"
     >
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="space-y-6">
         {error && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-4">
             <p className="text-red-800 text-sm">{error}</p>
@@ -250,7 +254,7 @@ export default function AddLanguageSidebar({ language, onClose }: AddLanguageSid
             {loading ? 'Saving...' : (isEditing ? 'Update Language' : 'Add Language')}
           </button>
         </div>
-      </form>
+      </div>
     </BaseSidebar>
   )
 }

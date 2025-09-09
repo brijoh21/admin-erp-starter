@@ -25,6 +25,7 @@ import {
   Shield
 } from 'phosphor-react'
 import { useSidebar } from '@/contexts/SidebarContext'
+import { useT } from '@/components/Providers'
 
 // Helper function for class names (simple version)
 function cn(...classes: (string | undefined | false)[]): string {
@@ -38,6 +39,7 @@ function cn(...classes: (string | undefined | false)[]): string {
 export default function Sidebar() {
   const pathname = usePathname()
   const { isCollapsed, toggleSidebar } = useSidebar()
+  const t = useT()
   const [searchQuery, setSearchQuery] = useState('')
 
   const menuItems = [
@@ -45,7 +47,7 @@ export default function Sidebar() {
       title: 'DASHBOARD',
       items: [
         {
-          name: 'Dashboard',
+          name: t('nav.dashboard', 'Dashboard'),
           path: '/admin/dashboard',
           icon: House,
           iconColor: 'text-green-600',
@@ -58,7 +60,7 @@ export default function Sidebar() {
       title: 'INVENTORY MANAGEMENT',
       items: [
         {
-          name: 'Products',
+          name: t('nav.products', 'Products'),
           path: '/admin/products',
           icon: Package,
           iconColor: 'text-blue-600',
@@ -66,7 +68,7 @@ export default function Sidebar() {
           activeBg: 'bg-blue-600'
         },
         {
-          name: 'Categories',
+          name: t('nav.categories', 'Categories'),
           path: '/admin/categories',
           icon: GridFour,
           iconColor: 'text-purple-600',
@@ -74,7 +76,7 @@ export default function Sidebar() {
           activeBg: 'bg-purple-600'
         },
         {
-          name: 'Variants',
+          name: t('nav.variants', 'Variants'),
           path: '/admin/variants',
           icon: Sliders,
           iconColor: 'text-indigo-600',
@@ -82,7 +84,7 @@ export default function Sidebar() {
           activeBg: 'bg-indigo-600'
         },
         {
-          name: 'Brands',
+          name: t('nav.brands', 'Brands'),
           path: '/admin/brands',
           icon: Crown,
           iconColor: 'text-amber-600',
@@ -90,7 +92,7 @@ export default function Sidebar() {
           activeBg: 'bg-amber-600'
         },
         {
-          name: 'Inventory',
+          name: t('nav.inventory', 'Inventory'),
           path: '/admin/inventory',
           icon: Archive,
           iconColor: 'text-green-600',
@@ -103,7 +105,7 @@ export default function Sidebar() {
       title: 'SALES & PURCHASE',
       items: [
         {
-          name: 'POS Sales',
+          name: t('nav.sales', 'POS Sales'),
           path: '/admin/pos',
           icon: Storefront,
           iconColor: 'text-purple-600',
@@ -111,7 +113,7 @@ export default function Sidebar() {
           activeBg: 'bg-purple-600'
         },
         {
-          name: 'Purchase Orders',
+          name: t('nav.purchases', 'Purchase Orders'),
           path: '/admin/purchases',
           icon: ShoppingCart,
           iconColor: 'text-orange-600',
@@ -119,7 +121,7 @@ export default function Sidebar() {
           activeBg: 'bg-orange-600'
         },
         {
-          name: 'Invoices',
+          name: t('nav.invoices', 'Invoices'),
           path: '/admin/invoices',
           icon: Receipt,
           iconColor: 'text-indigo-600',
@@ -132,7 +134,7 @@ export default function Sidebar() {
       title: 'REPORTS & SETTINGS',
       items: [
         {
-          name: 'Sales Reports',
+          name: t('nav.reports', 'Sales Reports'),
           path: '/admin/reports',
           icon: ChartBar,
           iconColor: 'text-amber-600',
@@ -140,7 +142,7 @@ export default function Sidebar() {
           activeBg: 'bg-amber-600'
         },
         {
-          name: 'Settings',
+          name: t('nav.settings', 'Settings'),
           path: '/admin/settings',
           icon: Gear,
           iconColor: 'text-gray-600',
@@ -153,7 +155,7 @@ export default function Sidebar() {
       title: 'SYSTEM MANAGEMENT',
       items: [
         {
-          name: 'Users',
+          name: t('nav.users', 'Users'),
           path: '/admin/users',
           icon: Users,
           iconColor: 'text-blue-600',
@@ -161,7 +163,7 @@ export default function Sidebar() {
           activeBg: 'bg-blue-600'
         },
         {
-          name: 'Roles',
+          name: t('nav.roles', 'Roles'),
           path: '/admin/roles',
           icon: Shield,
           iconColor: 'text-indigo-600',
@@ -169,7 +171,7 @@ export default function Sidebar() {
           activeBg: 'bg-indigo-600'
         },
         {
-          name: 'Languages',
+          name: t('nav.languages', 'Languages'),
           path: '/admin/languages',
           icon: Translate,
           iconColor: 'text-purple-600',
@@ -228,7 +230,7 @@ export default function Sidebar() {
               </div>
               <input
                 type="text"
-                placeholder="Search menus..."
+                placeholder={t('sidebar.search_menus', 'Search menus...')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full h-9 pl-10 pr-3 bg-gray-50 border border-gray-200 rounded-lg 
