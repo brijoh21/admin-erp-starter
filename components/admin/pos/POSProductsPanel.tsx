@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import { Search, Package, Scan, Filter, User, List, Grid3X3, ShoppingCart } from 'lucide-react'
+import { Search, Package, Scan, Filter, User, List, Grid3X3, ShoppingCart, DoorOpen } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import Table from '../../common/Table'
 
@@ -132,7 +132,7 @@ export default function POSProductsPanel({ onAddToCart, searchQuery, onSearchCha
             {/* Barcode Scanner Button Inside Search */}
             <button
               onClick={handleBarcodeScan}
-              className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1.5 bg-green-100 hover:bg-green-200 text-green-600 hover:text-green-700 rounded-md transition-colors"
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1.5 bg-gray-200 hover:bg-gray-300 text-gray-800 hover:text-gray-900 rounded-md transition-colors"
               title="Scan Barcode"
             >
               <Scan size={18} />
@@ -146,8 +146,8 @@ export default function POSProductsPanel({ onAddToCart, searchQuery, onSearchCha
               onClick={() => setShowFilters(!showFilters)}
               className={`h-12 w-12 rounded-lg flex items-center justify-center transition-colors ${
                 showFilters 
-                  ? 'bg-green-600 hover:bg-green-700 text-white' 
-                  : 'bg-green-50 hover:bg-green-100 text-green-600'
+                  ? 'bg-gray-300 text-gray-800' 
+                  : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
               }`}
               title="Filters"
             >
@@ -157,7 +157,7 @@ export default function POSProductsPanel({ onAddToCart, searchQuery, onSearchCha
             {/* Customer Button */}
             <button
               onClick={() => setShowCustomerModal(true)}
-              className="h-12 w-12 bg-purple-50 hover:bg-purple-100 text-purple-600 rounded-lg
+              className="h-12 w-12 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg
                 flex items-center justify-center transition-colors"
               title="Customer"
             >
@@ -165,13 +165,13 @@ export default function POSProductsPanel({ onAddToCart, searchQuery, onSearchCha
             </button>
 
             {/* View Mode Toggle */}
-            <div className="flex border border-gray-200 rounded-lg overflow-hidden">
+            <div className="flex bg-gray-100 rounded-lg overflow-hidden">
               <button
                 onClick={() => setViewMode('grid')}
                 className={`h-12 w-12 flex items-center justify-center transition-colors ${
                   viewMode === 'grid'
                     ? 'bg-blue-600 text-white'
-                    : 'bg-white hover:bg-gray-50 text-gray-600'
+                    : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
                 }`}
                 title="Grid View"
               >
@@ -182,13 +182,22 @@ export default function POSProductsPanel({ onAddToCart, searchQuery, onSearchCha
                 className={`h-12 w-12 flex items-center justify-center transition-colors ${
                   viewMode === 'list'
                     ? 'bg-blue-600 text-white'
-                    : 'bg-white hover:bg-gray-50 text-gray-600'
+                    : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
                 }`}
                 title="List View"
               >
                 <List size={20} />
               </button>
             </div>
+
+            {/* Close Register Button */}
+            <button 
+              className="h-12 w-12 bg-red-600 hover:bg-red-700 text-white rounded-lg
+                flex items-center justify-center transition-colors"
+              title="Close Register"
+            >
+              <DoorOpen size={20} />
+            </button>
           </div>
         </div>
 

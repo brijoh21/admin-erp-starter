@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
-import { ShoppingCart, Plus, Minus, Trash2, CreditCard, DollarSign, Receipt, Search, X, Calculator } from 'lucide-react'
+import { ShoppingCart, Plus, Minus, Trash2, CreditCard, DollarSign, Receipt, Search, X, Calculator, Percent } from 'lucide-react'
 
 interface CartItem {
   id: string
@@ -33,6 +33,8 @@ export default function POSCartPanel({
 }: POSCartPanelProps) {
   const [cartSearchQuery, setCartSearchQuery] = useState('')
   const [showSearch, setShowSearch] = useState(false)
+  const [discount, setDiscount] = useState(0)
+  const [serviceCharge, setServiceCharge] = useState(0)
 
   const handleProcessSale = () => {
     if (cartItems.length === 0) return
@@ -62,18 +64,29 @@ export default function POSCartPanel({
             </div>
           </div>
           
-          {/* Search Toggle Only */}
+          {/* Action Icons */}
           {cartItems.length > 0 && (
-            <button
-              onClick={() => setShowSearch(!showSearch)}
-              className={`p-2 rounded-lg transition-colors ${
-                showSearch 
-                  ? 'bg-blue-100 text-blue-600' 
-                  : 'bg-gray-100 text-gray-600 hover:text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              <Search size={18} />
-            </button>
+            <div className="flex items-center gap-2">
+              {/* Search Toggle */}
+              <button
+                onClick={() => setShowSearch(!showSearch)}
+                className={`p-2 rounded-lg transition-colors ${
+                  showSearch 
+                    ? 'bg-blue-100 text-blue-600' 
+                    : 'bg-gray-100 text-gray-600 hover:text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                <Search size={18} />
+              </button>
+              
+              {/* Discount */}
+              <button
+                className="p-2 rounded-lg transition-colors bg-gray-100 text-gray-600 hover:text-gray-700 hover:bg-gray-200"
+                title="Apply Discount"
+              >
+                <Percent size={18} />
+              </button>
+            </div>
           )}
         </div>
 
@@ -176,18 +189,26 @@ export default function POSCartPanel({
       {cartItems.length > 0 && (
         <div className="border-t border-gray-200 bg-gray-50">
           {/* Totals */}
-          <div className="p-4 space-y-2">
+          <div className="p-3 space-y-1.5">
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Subtotal:</span>
               <span className="font-medium text-gray-900">${subtotal.toFixed(2)}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Tax (10%):</span>
-              <span className="font-medium text-gray-900">${tax.toFixed(2)}</span>
+              <span className="text-gray-600">Discount:</span>
+              <span className="font-medium text-gray-900">-${discount.toFixed(2)}</span>
             </div>
-            <div className="flex justify-between text-lg font-bold border-t border-gray-200 pt-2">
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-600">Service Charge:</span>
+              <span className="font-medium text-gray-900">${serviceCharge.toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-600">VAT (5%):</span>
+              <span className="font-medium text-gray-900">${((subtotal - discount + serviceCharge) * 0.05).toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between text-base font-bold border-t border-gray-200 pt-1.5">
               <span className="text-gray-900">Total:</span>
-              <span className="text-gray-900">${total.toFixed(2)}</span>
+              <span className="text-gray-900">${(subtotal - discount + serviceCharge + ((subtotal - discount + serviceCharge) * 0.05)).toFixed(2)}</span>
             </div>
           </div>
 
@@ -196,7 +217,7 @@ export default function POSCartPanel({
             {/* Clear Button */}
             <button
               onClick={onClearCart}
-              className="p-2.5 text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
+              className="p-2.5 text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
               title="Clear Cart"
             >
               <X size={18} />
@@ -204,7 +225,7 @@ export default function POSCartPanel({
             
             {/* Calculator Button */}
             <button
-              className="p-2.5 text-gray-600 hover:text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+              className="p-2.5 text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
               title="Calculator (Coming Soon)"
             >
               <Calculator size={18} />
